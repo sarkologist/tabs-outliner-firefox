@@ -15,7 +15,7 @@ import {
   repairState,
   restoreNodes
 } from "./outline.js";
-import type { OutlineState, RuntimeWindow } from "./types.js";
+import type { NodeId, OutlineNode, OutlineState, RestoredNode, RuntimeWindow } from "./types.js";
 
 const windows: RuntimeWindow[] = [
   {
@@ -1036,4 +1036,572 @@ describe("outline model", () => {
     expect(reconciled.nodes["tab:1"]?.childIds).toEqual([]);
     expect(reconciled.nodes["tab:5"]?.parentId).toBe("window:20");
   });
+
+  it("preserves outline invariants across generated model operation traces", () => {
+    for (let seed = 1; seed <= 32; seed += 1) {
+      runGeneratedModelTrace(seed, 40);
+    }
+  });
 });
+
+type GeneratedModelContext = {
+  state: OutlineState;
+  rng: () => number;
+  history: string[];
+  now: number;
+  nextRuntimeTabId: number;
+  nextRuntimeWindowId: number;
+};
+
+type GeneratedModelOperation = {
+  name: string;
+  run(context: GeneratedModelContext): void;
+};
+
+type LiveTabNode = OutlineNode & { kind: "tab"; status: "live"; live: { tabId: number; windowId: number } };
+type LiveWindowNode = OutlineNode & { kind: "window"; status: "live"; live: { windowId: number } };
+
+function runGeneratedModelTrace(seed: number, steps: number): void {
+  const context: GeneratedModelContext = {
+    state: bootstrapFromWindows(generatedModelWindows(), { now: seed * 1000 }),
+    rng: seededRandom(seed),
+    history: [`seed ${seed}`],
+    now: seed * 1000,
+    nextRuntimeTabId: 1000,
+    nextRuntimeWindowId: 2000
+  };
+
+  assertOutlineInvariants(context.state, context.history);
+
+  for (let step = 0; step < steps; step += 1) {
+    const operations = availableGeneratedModelOperations(context.state);
+    if (operations.length === 0) {
+      break;
+    }
+
+    const operation = pickOne(context.rng, operations);
+    context.history.push(`step ${step + 1}: ${operation.name}`);
+    operation.run(context);
+    assertOutlineInvariants(context.state, context.history);
+
+    if (Object.keys(context.state.nodes).length === 0) {
+      break;
+    }
+  }
+}
+
+function generatedModelWindows(): RuntimeWindow[] {
+  return [
+    {
+      id: 10,
+      incognito: false,
+      focused: true,
+      tabs: [
+        {
+          id: 1,
+          windowId: 10,
+          index: 0,
+          active: true,
+          url: "https://generated.example/one",
+          title: "One"
+        },
+        {
+          id: 2,
+          windowId: 10,
+          index: 1,
+          active: false,
+          openerTabId: 1,
+          url: "https://generated.example/two",
+          title: "Two"
+        },
+        {
+          id: 3,
+          windowId: 10,
+          index: 2,
+          active: false,
+          url: "https://generated.example/three",
+          title: "Three"
+        }
+      ]
+    },
+    {
+      id: 20,
+      incognito: false,
+      focused: false,
+      tabs: [
+        {
+          id: 4,
+          windowId: 20,
+          index: 0,
+          active: true,
+          url: "https://generated.example/four",
+          title: "Four"
+        },
+        {
+          id: 5,
+          windowId: 20,
+          index: 1,
+          active: false,
+          openerTabId: 4,
+          url: "https://generated.example/five",
+          title: "Five"
+        },
+        {
+          id: 6,
+          windowId: 20,
+          index: 2,
+          active: false,
+          url: "https://generated.example/six",
+          title: "Six"
+        }
+      ]
+    }
+  ];
+}
+
+function availableGeneratedModelOperations(state: OutlineState): GeneratedModelOperation[] {
+  const operations: GeneratedModelOperation[] = [];
+
+  if (liveTabNodes(state).length > 0) {
+    operations.push(
+      { name: "close-tab", run: closeGeneratedTab },
+      { name: "move-tab-to-new-live-window", run: moveGeneratedTabToNewLiveWindow }
+    );
+  }
+  if (liveWindowNodes(state).length > 0) {
+    operations.push({ name: "close-window", run: closeGeneratedWindow });
+  }
+  if (movableNodeIds(state).length > 0) {
+    operations.push(
+      { name: "move-node", run: moveGeneratedNode },
+      { name: "move-node", run: moveGeneratedNode }
+    );
+  }
+  if (closedTabNodes(state).length > 0) {
+    operations.push({ name: "move-tab-to-new-closed-window", run: moveGeneratedTabToNewClosedWindow });
+  }
+  if (restorableNodeIds(state).length > 0) {
+    operations.push({ name: "restore-node", run: restoreGeneratedNode });
+  }
+  if (deletableNodeIds(state).length > 0) {
+    operations.push({ name: "delete-node", run: deleteGeneratedNode });
+  }
+
+  return operations;
+}
+
+function closeGeneratedTab(context: GeneratedModelContext): void {
+  const node = pickOne(context.rng, liveTabNodes(context.state));
+  context.now += 1;
+  context.history.push(`close tab ${node.id}`);
+  context.state = closeTab(context.state, node.live.tabId, {
+    now: context.now,
+    sessionId: `session-${node.id}-${context.now}`
+  });
+}
+
+function closeGeneratedWindow(context: GeneratedModelContext): void {
+  const node = pickOne(context.rng, liveWindowNodes(context.state));
+  context.now += 1;
+  context.history.push(`close window ${node.id}`);
+  context.state = closeWindow(context.state, node.live.windowId, {
+    now: context.now,
+    sessionId: `session-${node.id}-${context.now}`
+  });
+}
+
+function moveGeneratedNode(context: GeneratedModelContext): void {
+  const sourceId = pickOne(context.rng, movableNodeIds(context.state));
+  const targets = moveTargetsForNode(context.state, sourceId);
+  const target = pickOne(context.rng, targets);
+  context.now += 1;
+  context.history.push(
+    `move ${sourceId} to ${target.parentId ?? "root"} at ${target.index}`
+  );
+  context.state = moveNode(context.state, sourceId, {
+    ...(target.parentId ? { parentId: target.parentId } : {}),
+    index: target.index,
+    now: context.now
+  });
+}
+
+function moveGeneratedTabToNewLiveWindow(context: GeneratedModelContext): void {
+  const node = pickOne(context.rng, liveTabNodes(context.state));
+  const runtimeWindowId = context.nextRuntimeWindowId;
+  context.nextRuntimeWindowId += 1;
+  context.now += 1;
+  context.history.push(`move ${node.id} to new live window ${runtimeWindowId}`);
+  context.state = moveTabToNewLiveWindow(context.state, node.id, {
+    id: runtimeWindowId,
+    focused: context.rng() < 0.5,
+    incognito: false
+  }, {
+    now: context.now,
+    rootIndex: boundedRandomIndex(context.rng, context.state.rootIds.length)
+  });
+}
+
+function moveGeneratedTabToNewClosedWindow(context: GeneratedModelContext): void {
+  const node = pickOne(context.rng, closedTabNodes(context.state));
+  context.now += 1;
+  context.history.push(`move ${node.id} to new closed window`);
+  context.state = moveTabToNewClosedWindow(context.state, node.id, {
+    now: context.now,
+    rootIndex: boundedRandomIndex(context.rng, context.state.rootIds.length)
+  });
+}
+
+function restoreGeneratedNode(context: GeneratedModelContext): void {
+  const nodeId = pickOne(context.rng, restorableNodeIds(context.state));
+  const node = context.state.nodes[nodeId];
+  if (!node) {
+    return;
+  }
+
+  const restoredNodes = restoredNodesFor(context, node);
+  context.history.push(`restore ${nodeId} as ${restoredNodes.map((restored) => restored.nodeId).join(",")}`);
+  context.state = restoreNodes(context.state, restoredNodes);
+}
+
+function deleteGeneratedNode(context: GeneratedModelContext): void {
+  const nodeId = pickOne(context.rng, deletableNodeIds(context.state));
+  const node = context.state.nodes[nodeId];
+  const allowLive = node?.status === "live";
+  context.history.push(`delete ${nodeId}${allowLive ? " with live subtree" : ""}`);
+  context.state = deleteNode(context.state, nodeId, allowLive ? { allowLive: true } : {});
+}
+
+function movableNodeIds(state: OutlineState): NodeId[] {
+  return Object.values(state.nodes)
+    .filter((node) => moveTargetsForNode(state, node.id).length > 0)
+    .map((node) => node.id);
+}
+
+function moveTargetsForNode(state: OutlineState, sourceId: NodeId): Array<{ parentId?: NodeId; index: number }> {
+  const source = state.nodes[sourceId];
+  if (!source) {
+    return [];
+  }
+
+  if (source.kind === "window") {
+    const maxIndex = Math.max(0, state.rootIds.length - 1);
+    return generatedIndexes(maxIndex).map((index) => ({ index }));
+  }
+
+  const targets: Array<{ parentId: NodeId; index: number }> = [];
+  for (const parent of Object.values(state.nodes)) {
+    if (!canMoveUnder(state, source, parent)) {
+      continue;
+    }
+
+    for (const index of generatedIndexes(parent.childIds.length)) {
+      targets.push({ parentId: parent.id, index });
+    }
+  }
+  return targets;
+}
+
+function generatedIndexes(maxInclusive: number): number[] {
+  return [...new Set([0, Math.floor(maxInclusive / 2), maxInclusive])];
+}
+
+function canMoveUnder(state: OutlineState, source: OutlineNode, parent: OutlineNode): boolean {
+  if (source.id === parent.id || isDescendant(state, parent.id, source.id)) {
+    return false;
+  }
+
+  const parentWindow = nearestWindowNode(state, parent.id);
+  if (parent.kind === "tab" && parent.status === "closed" && parentWindow?.status === "live") {
+    return false;
+  }
+
+  const sourceIds = collectSubtreeIds(state, source.id);
+  const sourceHasLive = sourceIds.some((id) => state.nodes[id]?.status === "live");
+  if (sourceHasLive && (parent.status !== "live" || hasClosedAncestor(state, parent.id))) {
+    return false;
+  }
+
+  const parentIsUnderLiveWindow = parentWindow?.status === "live";
+  const sourceIsClosedBranch = source.status === "closed" && source.childIds.length > 0;
+  return !(parentIsUnderLiveWindow && sourceIsClosedBranch);
+}
+
+function restorableNodeIds(state: OutlineState): NodeId[] {
+  return Object.values(state.nodes)
+    .filter((node) => {
+      if (node.status !== "closed") {
+        return false;
+      }
+      if (node.kind === "window") {
+        return true;
+      }
+      return Boolean(nearestLiveWindowNode(state, node.id));
+    })
+    .map((node) => node.id);
+}
+
+function restoredNodesFor(context: GeneratedModelContext, node: OutlineNode): RestoredNode[] {
+  if (node.kind === "window") {
+    const windowId = context.nextRuntimeWindowId;
+    context.nextRuntimeWindowId += 1;
+    return [
+      { nodeId: node.id, windowId },
+      ...collectSubtreeIds(context.state, node.id)
+        .map((id) => context.state.nodes[id])
+        .filter((candidate): candidate is OutlineNode => Boolean(candidate?.kind === "tab" && candidate.status === "closed"))
+        .map((tab) => restoredTabFor(context, tab, windowId))
+    ];
+  }
+
+  const targetWindow = nearestLiveWindowNode(context.state, node.id);
+  if (!targetWindow) {
+    return [];
+  }
+  return [restoredTabFor(context, node, targetWindow.live.windowId)];
+}
+
+function restoredTabFor(context: GeneratedModelContext, node: OutlineNode, windowId: number): RestoredNode {
+  const tabId = context.nextRuntimeTabId;
+  context.nextRuntimeTabId += 1;
+  return {
+    nodeId: node.id,
+    tabId,
+    windowId,
+    url: node.restore?.url ?? node.url ?? `https://restored.example/${tabId}`,
+    title: node.restore?.title ?? node.title
+  };
+}
+
+function deletableNodeIds(state: OutlineState): NodeId[] {
+  return Object.values(state.nodes)
+    .filter((node) => {
+      if (node.status === "live") {
+        return true;
+      }
+      return !subtreeHasLiveNode(state, node.id);
+    })
+    .map((node) => node.id);
+}
+
+function liveTabNodes(state: OutlineState): LiveTabNode[] {
+  return Object.values(state.nodes).filter(isLiveTabNode);
+}
+
+function liveWindowNodes(state: OutlineState): LiveWindowNode[] {
+  return Object.values(state.nodes).filter(isLiveWindowNode);
+}
+
+function closedTabNodes(state: OutlineState): Array<OutlineNode & { kind: "tab"; status: "closed" }> {
+  return Object.values(state.nodes).filter((node): node is OutlineNode & { kind: "tab"; status: "closed" } => {
+    return node.kind === "tab" && node.status === "closed" && !subtreeHasLiveNode(state, node.id);
+  });
+}
+
+function assertOutlineInvariants(state: OutlineState, history: string[]): void {
+  invariant(new Set(state.rootIds).size === state.rootIds.length, "rootIds contain duplicates", history);
+  invariantEqual(reachableNodeIds(state), Object.keys(state.nodes).sort(), "all nodes are reachable", history);
+
+  for (const rootId of state.rootIds) {
+    const root = state.nodes[rootId];
+    invariant(Boolean(root), `root node ${rootId} is missing`, history);
+    invariant(!root?.parentId, `root node ${rootId} has parent ${root?.parentId}`, history);
+  }
+
+  for (const [nodeId, node] of Object.entries(state.nodes)) {
+    invariant(node.id === nodeId, `node key ${nodeId} does not match id ${node.id}`, history);
+    invariant(node.kind !== "window" || node.childIds.length > 0, `window ${nodeId} is empty`, history);
+    invariant(
+      new Set(node.childIds).size === node.childIds.length,
+      `node ${nodeId} has duplicate children`,
+      history
+    );
+    invariant(!hasParentCycle(state, nodeId), `node ${nodeId} has a parent cycle`, history);
+
+    if (node.status === "live") {
+      const closedAncestor = nearestAncestor(state, node.id, (candidate) => candidate.status === "closed");
+      invariant(!closedAncestor, `live node ${node.id} is under closed node ${closedAncestor?.id}`, history);
+    }
+
+    if (node.kind === "tab" && node.status === "closed" && node.childIds.length > 0) {
+      const owningWindow = nearestWindowNode(state, node.id);
+      invariant(
+        owningWindow?.status !== "live",
+        `closed tab ${node.id} has children under live window ${owningWindow?.id}`,
+        history
+      );
+    }
+
+    if (node.parentId) {
+      const parent = state.nodes[node.parentId];
+      invariant(Boolean(parent), `node ${nodeId} has missing parent ${node.parentId}`, history);
+      invariant(
+        Boolean(parent?.childIds.includes(nodeId)),
+        `parent ${node.parentId} does not include child ${nodeId}`,
+        history
+      );
+    }
+
+    for (const childId of node.childIds) {
+      const child = state.nodes[childId];
+      invariant(Boolean(child), `node ${nodeId} has missing child ${childId}`, history);
+      invariant(child?.parentId === nodeId, `child ${childId} does not point back to ${nodeId}`, history);
+    }
+  }
+
+  const projectedTabIds = liveWindowNodes(state).flatMap((node) => {
+    const projection = projectLiveTabs(state, node.id);
+    const tabIds = projection.map((tab) => tab.tabId);
+    invariant(
+      new Set(tabIds).size === tabIds.length,
+      `live window ${node.id} projection has duplicate tabs`,
+      history
+    );
+    return tabIds;
+  });
+  invariant(
+    new Set(projectedTabIds).size === projectedTabIds.length,
+    "live tab projections contain duplicates across windows",
+    history
+  );
+}
+
+function collectSubtreeIds(state: OutlineState, nodeId: NodeId): NodeId[] {
+  const ids: NodeId[] = [];
+  const visited = new Set<NodeId>();
+
+  function visit(currentId: NodeId): void {
+    if (visited.has(currentId)) {
+      return;
+    }
+    visited.add(currentId);
+    const node = state.nodes[currentId];
+    if (!node) {
+      return;
+    }
+    ids.push(currentId);
+    for (const childId of node.childIds) {
+      visit(childId);
+    }
+  }
+
+  visit(nodeId);
+  return ids;
+}
+
+function subtreeHasLiveNode(state: OutlineState, nodeId: NodeId): boolean {
+  return collectSubtreeIds(state, nodeId).some((id) => state.nodes[id]?.status === "live");
+}
+
+function nearestWindowNode(state: OutlineState, nodeId: NodeId): OutlineNode | undefined {
+  return nearestAncestor(state, nodeId, (node) => node.kind === "window");
+}
+
+function nearestLiveWindowNode(state: OutlineState, nodeId: NodeId): LiveWindowNode | undefined {
+  return nearestAncestor(state, nodeId, isLiveWindowNode);
+}
+
+function nearestAncestor<TNode extends OutlineNode>(
+  state: OutlineState,
+  nodeId: NodeId,
+  predicate: (node: OutlineNode) => node is TNode
+): TNode | undefined;
+function nearestAncestor(
+  state: OutlineState,
+  nodeId: NodeId,
+  predicate: (node: OutlineNode) => boolean
+): OutlineNode | undefined;
+function nearestAncestor(
+  state: OutlineState,
+  nodeId: NodeId,
+  predicate: (node: OutlineNode) => boolean
+): OutlineNode | undefined {
+  let current = state.nodes[nodeId];
+  const visited = new Set<NodeId>();
+  while (current) {
+    if (visited.has(current.id)) {
+      return undefined;
+    }
+    visited.add(current.id);
+    if (predicate(current)) {
+      return current;
+    }
+    current = current.parentId ? state.nodes[current.parentId] : undefined;
+  }
+  return undefined;
+}
+
+function hasClosedAncestor(state: OutlineState, nodeId: NodeId): boolean {
+  return Boolean(nearestAncestor(state, nodeId, (node) => node.id !== nodeId && node.status === "closed"));
+}
+
+function hasParentCycle(state: OutlineState, nodeId: NodeId): boolean {
+  const seen = new Set<NodeId>();
+  let current = state.nodes[nodeId];
+  while (current?.parentId) {
+    if (seen.has(current.id)) {
+      return true;
+    }
+    seen.add(current.id);
+    current = state.nodes[current.parentId];
+  }
+  return false;
+}
+
+function isDescendant(state: OutlineState, candidateId: NodeId, ancestorId: NodeId): boolean {
+  let current = state.nodes[candidateId];
+  const visited = new Set<NodeId>();
+  while (current?.parentId) {
+    if (visited.has(current.id)) {
+      return false;
+    }
+    visited.add(current.id);
+    if (current.parentId === ancestorId) {
+      return true;
+    }
+    current = state.nodes[current.parentId];
+  }
+  return false;
+}
+
+function isLiveTabNode(node: OutlineNode): node is LiveTabNode {
+  return Boolean(node.kind === "tab" && node.status === "live" && node.live && "tabId" in node.live);
+}
+
+function isLiveWindowNode(node: OutlineNode): node is LiveWindowNode {
+  return Boolean(node.kind === "window" && node.status === "live" && node.live && "windowId" in node.live);
+}
+
+function boundedRandomIndex(rng: () => number, maxInclusive: number): number {
+  return Math.floor(rng() * (maxInclusive + 1));
+}
+
+function seededRandom(seed: number): () => number {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6D2B79F5;
+    let next = value;
+    next = Math.imul(next ^ (next >>> 15), next | 1);
+    next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickOne<T>(rng: () => number, values: T[]): T {
+  return values[Math.floor(rng() * values.length)]!;
+}
+
+function invariant(condition: boolean, message: string, history: string[]): void {
+  if (!condition) {
+    throw new Error(`${message}\nTrace:\n${history.join("\n")}`);
+  }
+}
+
+function invariantEqual<T>(actual: T, expected: T, message: string, history: string[]): void {
+  const actualJson = JSON.stringify(actual);
+  const expectedJson = JSON.stringify(expected);
+  invariant(
+    actualJson === expectedJson,
+    `${message}\nExpected: ${expectedJson}\nReceived: ${actualJson}`,
+    history
+  );
+}
