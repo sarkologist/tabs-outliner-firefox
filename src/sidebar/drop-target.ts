@@ -45,6 +45,10 @@ export function dropPlacementForNode(
     return undefined;
   }
 
+  if (source.kind === "window" && (mode === "inside" || target.parentId || target.kind !== "window")) {
+    return undefined;
+  }
+
   if (mode === "inside") {
     return placementForTargetParent(state, source, target.id, target.childIds.length, mode, target.id);
   }
