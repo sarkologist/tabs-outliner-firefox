@@ -4441,6 +4441,203 @@ describe("background controller lifecycle", () => {
     expect(state.nodes["tab:2"]?.live).toEqual({ tabId: 2, windowId: destinationRuntimeWindowId });
   });
 
+  it("leaves same-parent siblings in the source window after a root-dropped live tab", async () => {
+    const runtime = fakeRuntime(
+      [
+        {
+          id: 10,
+          focused: true,
+          incognito: false
+        }
+      ],
+      [
+        {
+          id: 1,
+          windowId: 10,
+          index: 0,
+          active: true,
+          url: "https://one.example/",
+          title: "One"
+        },
+        {
+          id: 2,
+          windowId: 10,
+          index: 1,
+          active: false,
+          url: "https://two.example/",
+          title: "Two"
+        },
+        {
+          id: 3,
+          windowId: 10,
+          index: 2,
+          active: false,
+          url: "https://three.example/",
+          title: "Three"
+        }
+      ]
+    );
+    const controller = createBackgroundController({ api: runtime.api, now: () => 1000 });
+    await controller.ensureState();
+
+    expectCommandAck(await controller.handleMessage({
+      type: "moveNode",
+      nodeId: "tab:1",
+      index: 0
+    }), true);
+    await updateTabFromBrowser(runtime, 2, { title: "Two updated" });
+
+    const state = (await controller.handleMessage({ type: "getState" })) as OutlineState;
+    const destinationWindowNodeId = state.nodes["tab:1"]?.parentId;
+    if (!destinationWindowNodeId) {
+      throw new Error("Expected tab:1 to be moved into a live window");
+    }
+
+    expect(runtime.tabs.find((tab) => tab.id === 2)?.windowId).toBe(10);
+    expect(state.rootIds).toEqual([destinationWindowNodeId, "window:10"]);
+    expect(state.nodes[destinationWindowNodeId]?.childIds).toEqual(["tab:1"]);
+    expect(state.nodes["window:10"]?.childIds).toEqual(["tab:2", "tab:3"]);
+    expect(state.nodes["tab:2"]?.parentId).toBe("window:10");
+    expect(state.nodes["tab:2"]?.live).toEqual({ tabId: 2, windowId: 10 });
+    expect(state.nodes["tab:2"]?.title).toBe("Two updated");
+  });
+
+  it("leaves same-parent siblings in the source window after moving a live tab to top level", async () => {
+    const runtime = fakeRuntime(
+      [
+        {
+          id: 10,
+          focused: true,
+          incognito: false
+        }
+      ],
+      [
+        {
+          id: 1,
+          windowId: 10,
+          index: 0,
+          active: true,
+          url: "https://one.example/",
+          title: "One"
+        },
+        {
+          id: 2,
+          windowId: 10,
+          index: 1,
+          active: false,
+          url: "https://two.example/",
+          title: "Two"
+        },
+        {
+          id: 3,
+          windowId: 10,
+          index: 2,
+          active: false,
+          url: "https://three.example/",
+          title: "Three"
+        }
+      ]
+    );
+    const controller = createBackgroundController({ api: runtime.api, now: () => 1000 });
+    await controller.ensureState();
+
+    expectCommandAck(await controller.handleMessage({
+      type: "moveSubtreeToTopLevel",
+      nodeId: "tab:1"
+    }), true);
+    await updateTabFromBrowser(runtime, 2, { title: "Two updated" });
+
+    const state = (await controller.handleMessage({ type: "getState" })) as OutlineState;
+    const destinationWindowNodeId = state.nodes["tab:1"]?.parentId;
+    if (!destinationWindowNodeId) {
+      throw new Error("Expected tab:1 to be moved into a live window");
+    }
+
+    expect(runtime.tabs.find((tab) => tab.id === 2)?.windowId).toBe(10);
+    expect(state.rootIds).toEqual(["window:10", destinationWindowNodeId]);
+    expect(state.nodes[destinationWindowNodeId]?.childIds).toEqual(["tab:1"]);
+    expect(state.nodes["window:10"]?.childIds).toEqual(["tab:2", "tab:3"]);
+    expect(state.nodes["tab:2"]?.parentId).toBe("window:10");
+    expect(state.nodes["tab:2"]?.live).toEqual({ tabId: 2, windowId: 10 });
+    expect(state.nodes["tab:2"]?.title).toBe("Two updated");
+  });
+
+  it("lets full reconciliation handle an external sibling move after a root-drop command", async () => {
+    const runtime = fakeRuntime(
+      [
+        {
+          id: 10,
+          focused: true,
+          incognito: false
+        }
+      ],
+      [
+        {
+          id: 1,
+          windowId: 10,
+          index: 0,
+          active: true,
+          url: "https://one.example/",
+          title: "One"
+        },
+        {
+          id: 2,
+          windowId: 10,
+          index: 1,
+          active: false,
+          url: "https://two.example/",
+          title: "Two"
+        },
+        {
+          id: 3,
+          windowId: 10,
+          index: 2,
+          active: false,
+          url: "https://three.example/",
+          title: "Three"
+        }
+      ]
+    );
+    const controller = createBackgroundController({ api: runtime.api, now: () => 1000 });
+    await controller.ensureState();
+
+    expectCommandAck(await controller.handleMessage({
+      type: "moveNode",
+      nodeId: "tab:1",
+      index: 0
+    }), true);
+    const moved = (await controller.handleMessage({ type: "getState" })) as OutlineState;
+    const destinationWindowNodeId = moved.nodes["tab:1"]?.parentId;
+    if (!destinationWindowNodeId) {
+      throw new Error("Expected tab:1 to be moved into a live window");
+    }
+    const destinationRuntimeWindowId = moved.nodes[destinationWindowNodeId]?.live?.windowId;
+    if (typeof destinationRuntimeWindowId !== "number") {
+      throw new Error("Expected destination to be a live window");
+    }
+
+    const [spilledSibling] = moveTabsFromBrowser(runtime, [2], { windowId: destinationRuntimeWindowId, index: 1 });
+    if (!spilledSibling) {
+      throw new Error("Expected tab:2 to spill into the destination window");
+    }
+    await runtime.events.tabUpdated.emit(2, {
+      title: "Two updated",
+      windowId: destinationRuntimeWindowId,
+      index: spilledSibling.index
+    }, {
+      ...spilledSibling,
+      title: "Two updated"
+    });
+
+    const state = (await controller.handleMessage({ type: "getState" })) as OutlineState;
+    expect(runtime.tabs.find((tab) => tab.id === 2)?.windowId).toBe(destinationRuntimeWindowId);
+    expect(state.nodes[destinationWindowNodeId]?.childIds).toEqual(["tab:1", "tab:2"]);
+    expect(state.nodes["window:10"]?.childIds).toEqual(["tab:3"]);
+    expect(state.nodes["tab:2"]?.parentId).toBe(destinationWindowNodeId);
+    expect(state.nodes["tab:2"]?.live).toEqual({ tabId: 2, windowId: destinationRuntimeWindowId });
+    expect(state.nodes["tab:2"]?.title).toBe("Two updated");
+  });
+
   it("ignores command-relocated stale tab updates even when the tab query is stale too", async () => {
     const runtime = fakeRuntime(
       [
@@ -8325,6 +8522,76 @@ describe("background controller lifecycle", () => {
     state = (await controller.handleMessage({ type: "getState" })) as OutlineState;
     expect(state.nodes["tab:2"]).toBeUndefined();
     expect(runtime.tabs.map((tab) => tab.id).sort((a, b) => a - b)).toEqual([1]);
+  });
+
+  it("does not resync unrelated windows while undoing a moveNode fallback", async () => {
+    const runtime = fakeRuntime(
+      [
+        {
+          id: 10,
+          focused: true,
+          incognito: false
+        },
+        {
+          id: 20,
+          focused: false,
+          incognito: false
+        },
+        {
+          id: 30,
+          focused: false,
+          incognito: false
+        }
+      ],
+      [
+        {
+          id: 1,
+          windowId: 10,
+          index: 0,
+          active: true,
+          url: "https://one.example/",
+          title: "One"
+        },
+        {
+          id: 2,
+          windowId: 20,
+          index: 0,
+          active: true,
+          url: "https://two.example/",
+          title: "Two"
+        },
+        {
+          id: 3,
+          windowId: 30,
+          index: 0,
+          active: true,
+          url: "https://unrelated.example/",
+          title: "Unrelated"
+        }
+      ]
+    );
+    const controller = createBackgroundController({ api: runtime.api, now: () => 1000 });
+    await controller.ensureState();
+
+    expectCommandAck(await controller.handleMessage({ type: "wrapNodeInGroup", nodeId: "window:10" }), true);
+    const grouped = (await controller.handleMessage({ type: "getState" })) as OutlineState;
+    const wrapperId = grouped.nodes["window:10"]?.parentId;
+    if (!wrapperId) {
+      throw new Error("Expected window:10 to be wrapped in a group");
+    }
+
+    expectCommandAck(await controller.handleMessage({
+      type: "moveNode",
+      nodeId: "window:20",
+      parentId: wrapperId,
+      index: 1
+    }), true);
+    vi.mocked(runtime.api.tabs.move).mockClear();
+
+    expectCommandAck(await controller.handleMessage({ type: "undo" }), true);
+
+    expect(runtime.api.tabs.move).toHaveBeenCalledWith([2], { windowId: 20, index: 0 });
+    expect(runtime.api.tabs.move).not.toHaveBeenCalledWith([3], { windowId: 30, index: 0 });
   });
 
   it("undoes and redoes collapse, move, flatten, and grouping commands", async () => {

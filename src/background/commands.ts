@@ -216,7 +216,11 @@ export async function runCommand(
         index: command.index
       });
       if (next !== state && !(await syncMovedSubtreeBrowserOrder(next, command.nodeId, adapter))) {
-        await syncBrowserOrder(next, adapter);
+        await syncBrowserOrderForRuntimeWindows(
+          next,
+          adapter,
+          runtimeWindowIdsTouchedByMove(state, next, command.nodeId)
+        );
       }
       return commandResultFromNextState(state, next);
     }
@@ -713,6 +717,7 @@ async function moveNodeToNewWindow(
   }
 
   if (isLiveTab(node)) {
+    const sourceWindowId = node.live.windowId;
     const createdWindow = await adapter.createWindow({ tabId: node.live.tabId });
     await moveRemainingLiveSubtreeTabsIntoCreatedWindow(
       state,
@@ -725,7 +730,7 @@ async function moveNodeToNewWindow(
       now: Date.now(),
       ...(typeof rootIndex === "number" ? { rootIndex } : {})
     });
-    await syncBrowserOrder(next, adapter);
+    await syncBrowserOrderForRuntimeWindows(next, adapter, new Set([sourceWindowId, createdWindow.id]));
     return next;
   }
 
@@ -965,8 +970,17 @@ function hasAncestor(nodeId: NodeId, ancestorIds: Set<NodeId>, state: OutlineSta
 }
 
 export async function syncBrowserOrder(state: OutlineState, adapter: BrowserAdapter): Promise<void> {
+  await syncBrowserOrderForRuntimeWindows(state, adapter);
+}
+
+export async function syncBrowserOrderForRuntimeWindows(
+  state: OutlineState,
+  adapter: BrowserAdapter,
+  runtimeWindowIds?: ReadonlySet<number>
+): Promise<void> {
   const liveWindows = Object.values(state.nodes)
     .filter((node): node is LiveWindowNode => isLiveWindow(node))
+    .filter((node) => !runtimeWindowIds || runtimeWindowIds.has(node.live.windowId))
     .sort((left, right) => firstVisibleIndex(state, left.id) - firstVisibleIndex(state, right.id));
 
   for (const root of liveWindows) {
@@ -1034,6 +1048,70 @@ async function syncMovedSubtreeBrowserOrder(
 
   await adapter.moveTabs(movedTabsInTargetOrder, { windowId: targetWindow.live.windowId, index: targetIndex });
   return true;
+}
+
+function runtimeWindowIdsTouchedByMove(
+  previous: OutlineState,
+  next: OutlineState,
+  nodeId: NodeId
+): ReadonlySet<number> {
+  const windowIds = new Set<number>();
+  addRuntimeWindowIdsInSubtree(previous, nodeId, windowIds);
+  addRuntimeWindowIdsInSubtree(next, nodeId, windowIds);
+  addAncestorLiveWindowId(previous, nodeId, windowIds);
+  addAncestorLiveWindowId(next, nodeId, windowIds);
+  addAncestorLiveWindowId(previous, previous.nodes[nodeId]?.parentId, windowIds);
+  addAncestorLiveWindowId(next, next.nodes[nodeId]?.parentId, windowIds);
+  return windowIds;
+}
+
+function addRuntimeWindowIdsInSubtree(
+  state: OutlineState,
+  nodeId: NodeId,
+  windowIds: Set<number>
+): void {
+  const visited = new Set<NodeId>();
+  const stack = [nodeId];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop()!;
+    if (visited.has(currentId)) {
+      continue;
+    }
+    visited.add(currentId);
+
+    const node = state.nodes[currentId];
+    if (!node) {
+      continue;
+    }
+    if (isLiveWindow(node)) {
+      windowIds.add(node.live.windowId);
+    }
+    if (isLiveTab(node)) {
+      windowIds.add(node.live.windowId);
+    }
+    for (let index = node.childIds.length - 1; index >= 0; index -= 1) {
+      stack.push(node.childIds[index]!);
+    }
+  }
+}
+
+function addAncestorLiveWindowId(
+  state: OutlineState,
+  nodeId: NodeId | undefined,
+  windowIds: Set<number>
+): void {
+  const visited = new Set<NodeId>();
+  let current = nodeId ? state.nodes[nodeId] : undefined;
+
+  while (current && !visited.has(current.id)) {
+    visited.add(current.id);
+    if (isLiveWindow(current)) {
+      windowIds.add(current.live.windowId);
+      return;
+    }
+    current = current.parentId ? state.nodes[current.parentId] : undefined;
+  }
 }
 
 function liveTabIdsInSubtree(state: OutlineState, nodeId: NodeId): number[] {

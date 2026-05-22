@@ -10,7 +10,8 @@ import {
   closeWindow,
   flattenSubtreeOneLevel,
   moveNode,
-  promoteChildrenOneLevel
+  promoteChildrenOneLevel,
+  wrapNodeInGroup
 } from "../model/outline.js";
 import { PORTABLE_TREE_SCHEMA } from "../model/portable-tree.js";
 import type { OutlineState, RuntimeWindow } from "../model/types.js";
@@ -702,6 +703,70 @@ describe("background commands", () => {
     expect(adapter.moveTabs).toHaveBeenCalledWith([tabCount], { windowId: 10, index: 0 });
   });
 
+  it("does not resync unrelated windows when moveNode falls back for a live-window subtree", async () => {
+    const state = wrapNodeInGroup(bootstrapFromWindows([
+      {
+        id: 10,
+        focused: true,
+        incognito: false,
+        tabs: [
+          {
+            id: 1,
+            windowId: 10,
+            index: 0,
+            active: true,
+            url: "https://one.example/",
+            title: "One"
+          }
+        ]
+      },
+      {
+        id: 20,
+        focused: false,
+        incognito: false,
+        tabs: [
+          {
+            id: 2,
+            windowId: 20,
+            index: 0,
+            active: true,
+            url: "https://two.example/",
+            title: "Two"
+          }
+        ]
+      },
+      {
+        id: 30,
+        focused: false,
+        incognito: false,
+        tabs: [
+          {
+            id: 3,
+            windowId: 30,
+            index: 0,
+            active: true,
+            url: "https://unrelated.example/",
+            title: "Unrelated"
+          }
+        ]
+      }
+    ], { now: 1000 }), "window:10", { now: 2000 });
+    const wrapperId = state.nodes["window:10"]?.parentId;
+    const adapter = fakeAdapter();
+
+    expect(wrapperId).toMatch(/^group:/);
+
+    await runCommand(state, adapter, {
+      type: "moveNode",
+      nodeId: "window:20",
+      parentId: wrapperId!,
+      index: 1
+    });
+
+    expect(adapter.moveTabs).toHaveBeenCalledWith([2], { windowId: 20, index: 0 });
+    expect(adapter.moveTabs).not.toHaveBeenCalledWith([3], { windowId: 30, index: 0 });
+  });
+
   it("flattens outline subtrees without asking Firefox to reorder tabs", async () => {
     const state: OutlineState = moveNode(bootstrapFromWindows(runtimeWindows, { now: 1000 }), "tab:3", {
       parentId: "tab:2",
@@ -1110,6 +1175,56 @@ describe("background commands", () => {
     expect(adapter.moveTabs).toHaveBeenNthCalledWith(1, [2], { windowId: 42, index: 1 });
     expect(adapter.moveTabs).toHaveBeenNthCalledWith(2, [3], { windowId: 10, index: 0 });
     expect(adapter.moveTabs).toHaveBeenNthCalledWith(3, [1, 2], { windowId: 42, index: 0 });
+  });
+
+  it("does not resync unrelated windows when moving a live tab subtree into a new window", async () => {
+    const state: OutlineState = bootstrapFromWindows([
+      ...runtimeWindows,
+      {
+        id: 20,
+        focused: false,
+        incognito: false,
+        tabs: [
+          {
+            id: 4,
+            windowId: 20,
+            index: 0,
+            active: true,
+            url: "https://unrelated.example/",
+            title: "Unrelated"
+          }
+        ]
+      }
+    ], { now: 1000 });
+    const adapter = fakeAdapter({
+      createWindow: vi.fn(async ({ tabId }) => ({
+        id: 42,
+        focused: true,
+        incognito: false,
+        tabs: typeof tabId === "number"
+          ? [
+              {
+                id: tabId,
+                windowId: 42,
+                index: 0,
+                active: true,
+                url: "https://example.com/",
+                title: "Example"
+              }
+            ]
+          : []
+      }))
+    });
+
+    await runCommand(state, adapter, {
+      type: "moveNodeToNewWindow",
+      nodeId: "tab:1"
+    });
+
+    expect(adapter.moveTabs).toHaveBeenCalledWith([2], { windowId: 42, index: 1 });
+    expect(adapter.moveTabs).toHaveBeenCalledWith([3], { windowId: 10, index: 0 });
+    expect(adapter.moveTabs).toHaveBeenCalledWith([1, 2], { windowId: 42, index: 0 });
+    expect(adapter.moveTabs).not.toHaveBeenCalledWith([4], { windowId: 20, index: 0 });
   });
 
   it("keeps root-positioned tab drops inside a newly created window", async () => {

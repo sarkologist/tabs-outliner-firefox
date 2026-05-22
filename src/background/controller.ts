@@ -12,7 +12,7 @@ import {
 } from "./backups.js";
 import { createBrowserAdapter } from "./browser-adapter.js";
 import { computeDiagnostics, type OutlineDiagnostics } from "./diagnostics.js";
-import { isBackgroundCommand, planLiveSubtreeClose, runCommand, syncBrowserOrder } from "./commands.js";
+import { isBackgroundCommand, planLiveSubtreeClose, runCommand, syncBrowserOrderForRuntimeWindows } from "./commands.js";
 import type { BackgroundCommand, CommandAck, RuntimeClosePlan } from "./commands.js";
 import { getNormalWindow, getNormalWindows, getNormalWindowsIncludingTabs } from "./runtime-snapshot.js";
 import { createStateCache } from "./state-cache.js";
@@ -987,7 +987,11 @@ export function createBackgroundController(options: BackgroundControllerOptions)
     const closedRuntimeResources = await closeDeletedLiveRuntimeResources(current, next);
     const materializedRuntimeResources = await materializeHistoryLiveResources(current, next);
     if (closedRuntimeResources || materializedRuntimeResources || liveStructureChanged(current, next)) {
-      await syncBrowserOrder(next, adapter);
+      await syncBrowserOrderForRuntimeWindows(
+        next,
+        adapter,
+        runtimeWindowIdsTouchedByHistoryDelta(current, next, delta)
+      );
     }
     return next;
   }
@@ -3650,6 +3654,84 @@ function liveTabIdsInWindow(state: OutlineState, windowId: number): number[] {
     }
     return [node.live.tabId];
   });
+}
+
+function runtimeWindowIdsTouchedByHistoryDelta(
+  previous: OutlineState,
+  next: OutlineState,
+  delta: OutlineDelta
+): ReadonlySet<number> {
+  const windowIds = new Set<number>();
+  const nodeIds = new Set<NodeId>([
+    ...delta.deletedNodeIds,
+    ...delta.updatedNodes.map((node) => node.id)
+  ]);
+
+  for (const nodeId of nodeIds) {
+    addRuntimeWindowIdsAroundHistoryNode(previous, nodeId, windowIds);
+    addRuntimeWindowIdsAroundHistoryNode(next, nodeId, windowIds);
+  }
+
+  return windowIds;
+}
+
+function addRuntimeWindowIdsAroundHistoryNode(
+  state: OutlineState,
+  nodeId: NodeId,
+  windowIds: Set<number>
+): void {
+  addRuntimeWindowIdsInHistorySubtree(state, nodeId, windowIds);
+  addAncestorLiveWindowIdForHistory(state, nodeId, windowIds);
+  addAncestorLiveWindowIdForHistory(state, state.nodes[nodeId]?.parentId, windowIds);
+}
+
+function addRuntimeWindowIdsInHistorySubtree(
+  state: OutlineState,
+  nodeId: NodeId,
+  windowIds: Set<number>
+): void {
+  const visited = new Set<NodeId>();
+  const stack = [nodeId];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop()!;
+    if (visited.has(currentId)) {
+      continue;
+    }
+    visited.add(currentId);
+
+    const node = state.nodes[currentId];
+    if (!node) {
+      continue;
+    }
+    if (isLiveWindowNode(node)) {
+      windowIds.add(node.live.windowId);
+    }
+    if (isLiveTabNode(node)) {
+      windowIds.add(node.live.windowId);
+    }
+    for (let index = node.childIds.length - 1; index >= 0; index -= 1) {
+      stack.push(node.childIds[index]!);
+    }
+  }
+}
+
+function addAncestorLiveWindowIdForHistory(
+  state: OutlineState,
+  nodeId: NodeId | undefined,
+  windowIds: Set<number>
+): void {
+  const visited = new Set<NodeId>();
+  let current = nodeId ? state.nodes[nodeId] : undefined;
+
+  while (current && !visited.has(current.id)) {
+    visited.add(current.id);
+    if (isLiveWindowNode(current)) {
+      windowIds.add(current.live.windowId);
+      return;
+    }
+    current = current.parentId ? state.nodes[current.parentId] : undefined;
+  }
 }
 
 function isLiveTabInOpenWindow(
