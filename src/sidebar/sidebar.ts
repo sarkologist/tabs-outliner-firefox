@@ -239,6 +239,7 @@ type IconName =
   | "clipboard"
   | "group"
   | "close-circle"
+  | "refresh"
   | "flatten"
   | "outdent"
   | "root-outdent"
@@ -1285,9 +1286,18 @@ function renderSnapshotRows(
   tree.textContent = "";
 
   const hasLiveDescendant = includeActions ? createLiveDescendantChecker(currentState) : () => false;
+  const hasRestorableInSubtree = includeActions ? createRestorableSubtreeChecker(currentState) : () => false;
   const fragment = document.createDocumentFragment();
   for (const row of projection.rows) {
-    fragment.append(renderRow(currentState, row, rowHeight, projection.query, hasLiveDescendant, { includeActions }));
+    fragment.append(renderRow(
+      currentState,
+      row,
+      rowHeight,
+      projection.query,
+      hasLiveDescendant,
+      hasRestorableInSubtree,
+      { includeActions }
+    ));
   }
   tree.append(fragment);
   if (options.scrollToActive ?? true) {
@@ -1626,11 +1636,19 @@ function renderVirtualRows(): void {
     tree.textContent = "";
 
     const hasLiveDescendant = createLiveDescendantChecker(currentState);
+    const hasRestorableInSubtree = createRestorableSubtreeChecker(currentState);
     const fragment = document.createDocumentFragment();
     for (let index = range.start; index < range.end; index += 1) {
       const row = currentProjection.rows[index];
       if (row) {
-        fragment.append(renderRow(currentState, row, rowHeight, currentProjection.query, hasLiveDescendant));
+        fragment.append(renderRow(
+          currentState,
+          row,
+          rowHeight,
+          currentProjection.query,
+          hasLiveDescendant,
+          hasRestorableInSubtree
+        ));
       }
     }
     tree.append(fragment);
@@ -1653,6 +1671,7 @@ function renderRow(
   rowHeight: number,
   searchQuery: string,
   hasLiveDescendant: (nodeId: NodeId) => boolean,
+  hasRestorableInSubtree: (nodeId: NodeId) => boolean,
   options: { includeActions?: boolean } = {}
 ): HTMLElement {
   const node = state.nodes[rowInfo.nodeId];
@@ -1684,6 +1703,8 @@ function renderRow(
   row.draggable = !isRenaming;
   row.style.setProperty("--depth", String(rowInfo.depth));
   applyHoverLineClasses(row, rowInfo);
+  const hasLiveInSubtree = node.status === "live" || hasLiveDescendant(node.id);
+  const canRestoreFromRow = node.status === "closed" || (!hasLiveInSubtree && hasRestorableInSubtree(node.id));
 
   const twisty = document.createElement("button");
   twisty.className = "icon-button twisty";
@@ -1709,8 +1730,8 @@ function renderRow(
     label.className = "node-label";
     label.type = "button";
     const labelText = node.url ? `${titleText} - ${node.url}` : titleText;
-    label.title = node.status === "closed" ? `Restore ${labelText}` : node.url ?? titleText;
-    label.ariaLabel = node.status === "closed" ? `Restore ${labelText}` : labelText;
+    label.title = canRestoreFromRow ? `Restore ${labelText}` : node.url ?? titleText;
+    label.ariaLabel = canRestoreFromRow ? `Restore ${labelText}` : labelText;
     label.dataset.action = "focus-or-restore";
 
     const title = document.createElement("span");
@@ -1736,8 +1757,11 @@ function renderRow(
     if (canMoveSubtreeToTopLevel(node)) {
       actions.append(actionButton("Move to top level", "move-subtree-to-top-level", "root-outdent"));
     }
-    if (node.status === "live" || hasLiveDescendant(node.id)) {
+    if (hasLiveInSubtree) {
       actions.append(actionButton("Close", "close-node", "close-circle"));
+    }
+    if (node.status !== "closed" && canRestoreFromRow) {
+      actions.append(actionButton("Restore", "restore-node", "refresh"));
     }
 
     if (canFlattenSubtree(state, node)) {
@@ -1791,6 +1815,45 @@ function createLiveDescendantChecker(state: OutlineState): (nodeId: NodeId) => b
   };
 
   return check;
+}
+
+function createRestorableSubtreeChecker(state: OutlineState): (nodeId: NodeId) => boolean {
+  const memo = new Map<NodeId, boolean>();
+  const visiting = new Set<NodeId>();
+
+  const check = (nodeId: NodeId): boolean => {
+    const cached = memo.get(nodeId);
+    if (cached !== undefined) {
+      return cached;
+    }
+    if (visiting.has(nodeId)) {
+      return false;
+    }
+
+    const node = state.nodes[nodeId];
+    if (!node) {
+      memo.set(nodeId, false);
+      return false;
+    }
+
+    visiting.add(nodeId);
+    const hasRestorableSelf = Boolean(
+      node.status === "closed" &&
+        (node.restore?.sessionId || (node.kind === "tab" && node.restore?.url))
+    );
+    const hasRestorableChild = node.childIds.some((childId) => check(childId));
+    visiting.delete(nodeId);
+    const result = hasRestorableSelf || hasRestorableChild;
+    memo.set(nodeId, result);
+    return result;
+  };
+
+  return check;
+}
+
+function isRestoreCommandTarget(state: OutlineState, nodeId: NodeId): boolean {
+  const node = state.nodes[nodeId];
+  return Boolean(node && (node.status === "closed" || createRestorableSubtreeChecker(state)(nodeId)));
 }
 
 function appendTitleText(element: HTMLElement, titleText: string, searchQuery: string): void {
@@ -2282,9 +2345,14 @@ function handleTreeClick(event: MouseEvent): void {
   if (action === "focus-or-restore") {
     if (node.status === "live") {
       void sendCommand({ type: "focusNode", nodeId: node.id });
-    } else if (node.status === "closed") {
+    } else if (isRestoreCommandTarget(state, node.id)) {
       restoreNodeWithConfirmation(node.id);
     }
+    return;
+  }
+
+  if (action === "restore-node") {
+    restoreNodeWithConfirmation(node.id);
     return;
   }
 

@@ -6,7 +6,7 @@ type ConsoleIssue = {
 };
 
 test.describe("sidebar neutral group close action", () => {
-  test("shows Close for neutral groups with live descendants only", async ({ page }) => {
+  test("shows Close for live neutral groups and Restore for closed-only neutral groups", async ({ page }) => {
     const issues = collectPageIssues(page);
     await loadSidebar(page);
 
@@ -14,15 +14,19 @@ test.describe("sidebar neutral group close action", () => {
     await outerGroup.hover();
     await expect(outerGroup.getByRole("button", { name: "Close", exact: true })).toBeVisible();
 
-    const closedOnlyGroup = nodeRow(page, "group:closed-only");
-    await closedOnlyGroup.hover();
-    await expect(closedOnlyGroup.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-    await expect(closedOnlyGroup.getByRole("button", { name: "Restore", exact: true })).toHaveCount(0);
-
     await outerGroup.hover();
     await outerGroup.getByRole("button", { name: "Close", exact: true }).click();
 
     await expect(sentSidebarCommands(page)).resolves.toEqual([{ type: "closeNode", nodeId: "group:outer" }]);
+    await clearSentSidebarCommands(page);
+
+    const closedOnlyGroup = nodeRow(page, "group:closed-only");
+    await closedOnlyGroup.hover();
+    await expect(closedOnlyGroup.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
+    await expect(closedOnlyGroup.getByRole("button", { name: "Restore Closed only", exact: true })).toBeVisible();
+    await closedOnlyGroup.getByRole("button", { name: "Restore", exact: true }).click();
+
+    await expect(sentSidebarCommands(page)).resolves.toEqual([{ type: "restoreNode", nodeId: "group:closed-only" }]);
     expect(issues).toEqual([]);
   });
 
