@@ -31,6 +31,7 @@ import {
   type ActiveTabScrollProjection
 } from "./active-scroll.js";
 import { createDiagnosticsScheduler } from "./diagnostics-scheduler.js";
+import { createSidebarWorkGate, type SidebarDeferredWork } from "./sidebar-work-gate.js";
 import {
   cutSubtreeRowRange,
   isRowInCutSubtree,
@@ -160,6 +161,7 @@ let pendingSparseWindowRequest:
       countMode: SparseProjectionCountMode;
     }
   | undefined;
+let deferredSparseProjectionFlush: (() => void) | undefined;
 const activeTabScrollTracker = createActiveTabScrollTracker();
 
 type SparseProjectionCountMode = "preserve" | "snapshot";
@@ -190,6 +192,7 @@ const WHEEL_ZOOM_THRESHOLD_PX = 80;
 const DIAGNOSTICS_NOTICE_MS = 4000;
 const DIAGNOSTICS_REFRESH_DELAY_MS = 750;
 const DIAGNOSTICS_AFTER_NON_EDIT_INPUT_DELAY_MS = 1500;
+const SIDEBAR_LOCAL_WORK_EAGER_MS = 2000;
 const FULL_STATE_HYDRATION_DELAY_MS = 750;
 const HOVER_MISSING_COVERAGE_HYDRATION_DELAY_MS = 150;
 const HYDRATION_AFTER_NON_EDIT_INPUT_DELAY_MS = 1000;
@@ -377,12 +380,21 @@ const diagnosticsScheduler = createDiagnosticsScheduler(loadDiagnostics, {
   delayMs: DIAGNOSTICS_REFRESH_DELAY_MS,
   defer: diagnosticsNonEditInteractionDeferralMs
 });
+const sidebarWorkGate = createSidebarWorkGate({
+  clock: {
+    now: () => performance.now(),
+    hasFocus: () => document.hasFocus(),
+    isHidden: () => document.visibilityState === "hidden"
+  },
+  eagerWindowMs: SIDEBAR_LOCAL_WORK_EAGER_MS
+});
 const perfTrace = createPerformanceTracer("sidebar", {
   enabled: storedProfileEnabled()
 });
 
 installProfileConsole();
 applyZoom(currentZoom);
+registerSidebarWorkGateEvents();
 registerPreferenceListener();
 registerZoomShortcuts();
 registerSearchControls();
@@ -794,6 +806,16 @@ function requestSparseScrollWindowIfNeeded(options: { force?: boolean } = {}): v
     pendingSparseWindowRequest.query === query &&
     projectionRequestIntentsEqual(pendingSparseWindowRequest.intent, intent)
   ) {
+    return;
+  }
+  if (!requestSidebarWork("sparseProjection", {
+    flush: () => requestSparseScrollWindowIfNeeded(options),
+    detail: {
+      source: "viewport",
+      force: Boolean(options.force),
+      search: Boolean(query)
+    }
+  })) {
     return;
   }
 
@@ -1402,6 +1424,7 @@ function registerSearchControls(): void {
   }
 
   searchInput?.addEventListener("input", () => {
+    noteLocalSidebarWorkActivity();
     currentSearchQuery = searchInput.value;
     setCurrentProjectionOwner(remoteSearchRequestIntent(currentSearchQuery));
     updateSearchControls();
@@ -1438,6 +1461,7 @@ function registerSearchControls(): void {
   });
 
   document.addEventListener("keydown", (event) => {
+    noteLocalSidebarWorkActivity();
     if (!currentState && (isSearchFocusEvent(event) || event.key === "Escape")) {
       return;
     }
@@ -1554,6 +1578,67 @@ function registerVirtualViewport(): void {
   window.addEventListener("resize", () => {
     scheduleCurrentRowsRender();
   });
+}
+
+function registerSidebarWorkGateEvents(): void {
+  window.addEventListener("focus", noteLocalSidebarWorkActivity);
+  document.addEventListener("focusin", noteLocalSidebarWorkActivity);
+  document.addEventListener("pointerdown", noteLocalSidebarWorkActivity, { capture: true, passive: true });
+  document.addEventListener("keydown", noteLocalSidebarWorkActivity, { capture: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") {
+      noteLocalSidebarWorkActivity();
+    }
+  });
+}
+
+function noteLocalSidebarWorkActivity(): void {
+  sidebarWorkGate.noteLocalInteraction();
+  flushDeferredSidebarWork();
+}
+
+function requestSidebarWork(
+  work: SidebarDeferredWork,
+  options: { flush?: () => void; detail?: TraceDetail } = {}
+): boolean {
+  if (sidebarWorkGate.request(work)) {
+    sidebarWorkGate.cancel(work);
+    if (work === "sparseProjection") {
+      deferredSparseProjectionFlush = undefined;
+    }
+    return true;
+  }
+
+  if (work === "sparseProjection") {
+    deferredSparseProjectionFlush = options.flush;
+  } else if (work === "diagnostics") {
+    diagnosticsScheduler.cancel();
+  }
+  perfTrace.mark("sidebar.workGate.defer", {
+    work,
+    ...(options.detail ?? {})
+  });
+  return false;
+}
+
+function flushDeferredSidebarWork(): void {
+  const workItems = sidebarWorkGate.flush();
+  if (workItems.length === 0) {
+    return;
+  }
+
+  for (const work of workItems) {
+    if (work === "diagnostics") {
+      scheduleDiagnosticsLoad();
+      continue;
+    }
+
+    const flushSparseProjection = deferredSparseProjectionFlush;
+    deferredSparseProjectionFlush = undefined;
+    if (flushSparseProjection) {
+      flushSparseProjection();
+    }
+  }
 }
 
 async function loadHistoryStatus(): Promise<void> {
@@ -1712,6 +1797,18 @@ function refreshSparseRemoteProjectionAfterStateChange(
   ) {
     return false;
   }
+  if (!requestSidebarWork("sparseProjection", {
+    flush: () => {
+      void refreshSparseRemoteProjectionAfterStateChange(options);
+    },
+    detail: {
+      source: "state-change",
+      search: Boolean(currentSearchQuery.trim()),
+      owner: currentProjectionOwner.kind
+    }
+  })) {
+    return true;
+  }
 
   if (currentSearchQuery.trim()) {
     scheduleRemoteSearchProjection(currentSearchQuery);
@@ -1813,6 +1910,15 @@ function outlineNodeMatchesSearchQuery(node: OutlineNode, rawQuery: string): boo
 }
 
 function scheduleRemoteSearchProjection(query: string): void {
+  if (!requestSidebarWork("sparseProjection", {
+    flush: () => scheduleRemoteSearchProjection(query),
+    detail: {
+      source: "search-schedule",
+      search: Boolean(query.trim())
+    }
+  })) {
+    return;
+  }
   cancelPendingRemoteSearchProjection();
   if (!query.trim()) {
     void loadRemoteSearchProjection(query);
@@ -1852,6 +1958,17 @@ async function loadRemoteSearchProjection(
   query: string,
   options: { requestId?: number } = {}
 ): Promise<void> {
+  if (!requestSidebarWork("sparseProjection", {
+    flush: () => {
+      void loadRemoteSearchProjection(query);
+    },
+    detail: {
+      source: "search-load",
+      search: Boolean(query.trim())
+    }
+  })) {
+    return;
+  }
   if (options.requestId === undefined) {
     cancelPendingRemoteSearchProjection();
   }
@@ -1893,6 +2010,16 @@ async function loadRemoteSearchProjection(
 }
 
 async function loadRemoteShowInTreeProjection(nodeId: NodeId): Promise<void> {
+  if (!requestSidebarWork("sparseProjection", {
+    flush: () => {
+      void loadRemoteShowInTreeProjection(nodeId);
+    },
+    detail: {
+      source: "show-in-tree"
+    }
+  })) {
+    return;
+  }
   cancelPendingRemoteSearchProjection();
   pendingShowInTreeNodeId = nodeId;
   const requestId = beginRemoteSearchProjectionRequest();
@@ -3730,10 +3857,12 @@ function handleTreePointerLeave(event: PointerEvent): void {
 function noteNonEditInteraction(): void {
   const now = performance.now();
   noteNonEditInteractionAt(now);
+  noteLocalSidebarWorkActivity();
   broadcastStartupNonEditInteraction(now);
 }
 
 function noteRemoteNonEditInteraction(): void {
+  sidebarWorkGate.noteRemoteInteraction();
   noteNonEditInteractionAt(performance.now());
 }
 
@@ -4119,6 +4248,7 @@ function renderHorizontalGuideLine(depth: number): HTMLSpanElement {
 }
 
 function handleTreeClick(event: MouseEvent): void {
+  noteLocalSidebarWorkActivity();
   const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-action]") : null;
   if (!button) {
     return;
@@ -4358,6 +4488,7 @@ function requestSparseDragDropCoverage(): void {
 }
 
 function handleTreeInput(event: Event): void {
+  noteLocalSidebarWorkActivity();
   const input = event.target instanceof HTMLInputElement ? event.target : undefined;
   if (input?.classList.contains("node-rename-input") && input.dataset.nodeId) {
     updateRenameDraft(input.dataset.nodeId, input.value);
@@ -4365,6 +4496,7 @@ function handleTreeInput(event: Event): void {
 }
 
 function handleTreeKeydown(event: KeyboardEvent): void {
+  noteLocalSidebarWorkActivity();
   const shortcutTarget = cutPasteShortcutTargetForEventTarget(event.target);
   const shortcutAction = keyboardCutPasteAction(event, shortcutTarget, appPreferences.shortcuts);
   const shortcutNodeId = nodeIdForCutPasteTarget(shortcutTarget);
@@ -5205,6 +5337,9 @@ function showDiagnosticsNotice(message: string, options: { error?: boolean } = {
 }
 
 function scheduleDiagnosticsLoad(): void {
+  if (!requestSidebarWork("diagnostics")) {
+    return;
+  }
   diagnosticsScheduler.request();
 }
 
@@ -5225,6 +5360,9 @@ function diagnosticsNonEditInteractionDeferralMs(): number | undefined {
 
 async function loadDiagnostics(): Promise<void> {
   await perfTrace.measureAsync("sidebar.diagnostics", async () => {
+    if (!requestSidebarWork("diagnostics")) {
+      return;
+    }
     if (!diagnostics) {
       return;
     }

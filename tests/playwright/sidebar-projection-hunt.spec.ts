@@ -6536,6 +6536,80 @@ test.describe("sidebar projection hunt", () => {
     }
   });
 
+  test("psh-inactive-sidebar-defers-diagnostics-and-sparse-refill-after-structural-patch", async ({ page }) => {
+    const issuesA = collectPageIssues(page);
+    await loadLargeSparseSidebar(page, { fullStatePending: true });
+
+    const pageB = await page.context().newPage();
+    const issuesB = collectPageIssues(pageB);
+    try {
+      await loadLargeSparseSidebar(pageB, { fullStatePending: true });
+      await page.evaluate(() => projectionHuntApi().setDocumentFocusForWorkGate(true));
+      await pageB.evaluate(() => projectionHuntApi().setDocumentFocusForWorkGate(false));
+
+      await page.evaluate(async () => {
+        const api = projectionHuntApi();
+        const requestIndex = api.sparseRequestCount();
+        api.emitDeletePatch(["tab:800"]);
+        await api.waitForSparseRequestCount(requestIndex + 1);
+        api.resolveSliceAt(requestIndex);
+        await api.waitForIdleFrames(4);
+      });
+
+      const beforeInactivePatch = await pageB.evaluate(() => {
+        const api = projectionHuntApi();
+        return {
+          diagnostics: api.diagnosticsRequestCount(),
+          requests: api.sparseRequestCount()
+        };
+      });
+
+      const inactiveResult = await pageB.evaluate(async () => {
+        const api = projectionHuntApi();
+        api.emitDeletePatch(["tab:800"]);
+        await api.waitForIdleFrames(8);
+        return {
+          diagnostics: api.diagnosticsRequestCount(),
+          requests: api.sparseRequestCount(),
+          hasDeletedRow: Boolean(document.querySelector("[data-node-id='tab:800']"))
+        };
+      });
+
+      expect(inactiveResult.diagnostics).toBe(beforeInactivePatch.diagnostics);
+      expect(inactiveResult.requests).toBe(beforeInactivePatch.requests);
+      expect(inactiveResult.hasDeletedRow).toBe(false);
+
+      await pageB.evaluate(() => projectionHuntApi().setDocumentFocusForWorkGate(true));
+      await pageB.waitForFunction(
+        ({ diagnostics, requests }) => {
+          const api = projectionHuntApi();
+          return api.diagnosticsRequestCount() === diagnostics + 1 &&
+            api.sparseRequestCount() === requests + 1;
+        },
+        beforeInactivePatch
+      );
+
+      const focusedResult = await pageB.evaluate(async ({ requestIndex }) => {
+        const api = projectionHuntApi();
+        api.resolveSliceAt(requestIndex);
+        await api.waitForIdleFrames(4);
+        return {
+          diagnostics: api.diagnosticsRequestCount(),
+          requests: api.sparseRequestCount(),
+          hasDeletedRow: Boolean(document.querySelector("[data-node-id='tab:800']"))
+        };
+      }, { requestIndex: beforeInactivePatch.requests });
+
+      expect(focusedResult.diagnostics).toBe(beforeInactivePatch.diagnostics + 1);
+      expect(focusedResult.requests).toBe(beforeInactivePatch.requests + 1);
+      expect(focusedResult.hasDeletedRow).toBe(false);
+      expect(issuesA).toEqual([]);
+      expect(issuesB).toEqual([]);
+    } finally {
+      await pageB.close();
+    }
+  });
+
   test("psh-move-refill-search-ignores-stale-scroll-response", async ({ page }) => {
     const issues = collectPageIssues(page);
     await loadLargeSparseSidebar(page, { fullStatePending: true });
@@ -10697,6 +10771,7 @@ type ProjectionHuntApi = {
   expectedVisibleRows(): number[];
   waitForVisibleRow(rowIndex: number): Promise<void>;
   viewportStartRow(): number;
+  setDocumentFocusForWorkGate(focused: boolean): void;
   resolveFullState(): void;
   emitAppendTabPatch(tabId: number): void;
   emitDeletePatch(nodeIds: string[]): void;
@@ -10707,6 +10782,7 @@ type ProjectionHuntApi = {
   emitHistoryStatus(status: HarnessHistoryStatus): void;
   sentCommands(): unknown[];
   stateRequestCount(): number;
+  diagnosticsRequestCount(): number;
   projectionRequests(): Array<{ centerRowIndex: number; rowLimit: number; query: string; targetNodeId?: string }>;
 };
 
@@ -10746,6 +10822,7 @@ function installProjectionHuntHarness(options: {
   const listeners: Array<(message: unknown) => void> = [];
   const sentCommands: unknown[] = [];
   const stateRequests: unknown[] = [];
+  const diagnosticsRequests: unknown[] = [];
   const sliceRequests: ProjectionSliceRequest[] = [];
   const scrollTopSamples: number[] = [];
   const pendingSlices: Array<{
@@ -10758,6 +10835,13 @@ function installProjectionHuntHarness(options: {
   let fullStateResolveQueued = false;
   let restoreScopeResolver: ((value: unknown) => void) | undefined;
   let currentHistoryStatus = options.historyStatus ?? { canUndo: false, canRedo: false, undoDepth: 0, redoDepth: 0 };
+  let forcedDocumentFocusForWorkGate: boolean | undefined;
+  const originalDocumentHasFocus = document.hasFocus.bind(document);
+
+  Object.defineProperty(document, "hasFocus", {
+    configurable: true,
+    value: () => forcedDocumentFocusForWorkGate ?? originalDocumentHasFocus()
+  });
 
   window.projectionHuntApi = () => ({
     nextFrame,
@@ -10778,6 +10862,7 @@ function installProjectionHuntHarness(options: {
     expectedVisibleRows,
     waitForVisibleRow,
     viewportStartRow,
+    setDocumentFocusForWorkGate,
     resolveFullState,
     emitAppendTabPatch,
     emitDeletePatch,
@@ -10788,6 +10873,7 @@ function installProjectionHuntHarness(options: {
     emitHistoryStatus,
     sentCommands: () => structuredClone(sentCommands),
     stateRequestCount: () => stateRequests.length,
+    diagnosticsRequestCount: () => diagnosticsRequests.length,
     projectionRequests: () => structuredClone(sliceRequests)
   });
 
@@ -10829,8 +10915,11 @@ function installProjectionHuntHarness(options: {
         if (type === "getHistoryStatus") {
           return { type: "historyStatus", ...historyStatus() };
         }
+        if (type === "getDiagnostics") {
+          diagnosticsRequests.push(structuredClone(message));
+          return undefined;
+        }
         if (
-          type === "getDiagnostics" ||
           type === "getPerformanceTrace" ||
           type === "setPerformanceTraceEnabled" ||
           type === "clearPerformanceTrace"
@@ -11790,6 +11879,11 @@ function installProjectionHuntHarness(options: {
 
   function viewportStartRow() {
     return Math.floor(viewportElement().scrollTop / rowHeight);
+  }
+
+  function setDocumentFocusForWorkGate(focused: boolean): void {
+    forcedDocumentFocusForWorkGate = focused;
+    window.dispatchEvent(new Event(focused ? "focus" : "blur"));
   }
 
   function recordScrollTop() {

@@ -102,6 +102,14 @@ Use these as starting targets, not hard promises:
 
 ## Progress Log
 
+### 2026-06-03: Inactive Sidebar Work Gating
+
+- Baseline real export `dist/tabs-outliner-profile-2026-06-03 copy 4.json` showed multi-sidebar advisory work dominating perceived stalls: `sidebar.diagnostics` ran 52 times for 21,235ms total with a 4,805ms max, `getDiagnostics` runtime messages ran 55 times for 2,247ms total with a 627ms max, and `getTreeProjectionSlice` ran 10 times. The same trace still had separate storage pressure (`background.state.save` 4 calls, 12,549ms total, 5,431ms max), but inactive sibling sidebars were clearly adding avoidable diagnostics and sparse-refill work while another sidebar was being used.
+- Change: added an internal sidebar work gate. Focus, visibility return, scroll, pointer, keyboard, and search/input make a sidebar eager; remote `sidebarNonEditInteraction` still updates the non-edit delay timestamp but does not make the sidebar eager. Inactive sidebars coalesce dirty diagnostics and sparse projection work and flush each dirty work type once on local activation.
+- After signal: the deterministic two-sidebar Playwright regression `psh-inactive-sidebar-defers-diagnostics-and-sparse-refill-after-structural-patch` shows the inactive sibling applying the visible delete patch for `tab:800` while sending 0 additional `getDiagnostics` and 0 additional `getTreeProjectionSlice` requests. After focusing the sibling it sends exactly 1 diagnostics refresh and 1 sparse refill and remains visually correct.
+- Verification: `pnpm test -- src/sidebar/sidebar-work-gate.test.ts src/sidebar/diagnostics-scheduler.test.ts`, `pnpm exec playwright test tests/playwright/sidebar-startup-interaction-profile.spec.ts tests/playwright/sidebar-projection-hunt.spec.ts --reporter=list`, and `pnpm run build` passed. `pnpm perf:sidebar-projection-guard` also passed after its built-in retry: startup-hover `firstPaintMaxMs=11.9`, `sparseHoverFrameMaxMs=7.9`, `remoteIdleHydrationRequestsMax=0`; startup-scroll-away `rowsVisibleMsMax=8.1`, `scrollDelayMaxMs=0.6`.
+- No fresh manual `tabsOutlinerProfile` export was captured in this automation pass; the repeatable after measurement is the two-sidebar Playwright request counter trace above.
+
 ### 2026-06-03: Restore Transient Echo A/B After Data-Loss Fix
 
 - Checked whether `ccf984c` regressed `restore-last-transient-echo` after the RT-247/RT-248 runtime-order correctness fix. The A/B used detached `/private/tmp` worktrees at baseline `7740671` and fix `ccf984c`, 3 warmups per commit, then 15 alternating measured runs per commit.
