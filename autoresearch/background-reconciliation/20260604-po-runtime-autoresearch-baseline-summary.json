@@ -1,0 +1,4322 @@
+{
+  "runs": 5,
+  "tabs": 50000,
+  "scenarios": [
+    "move-leaf",
+    "group-live-leaf",
+    "move-top-level-live-leaf"
+  ],
+  "summary": {
+    "runs": 5,
+    "tabs": 50000,
+    "scenarios": {
+      "move-leaf": {
+        "scenario": "move-leaf",
+        "runs": 5,
+        "profileCount": 5,
+        "commandFailureCount": 0,
+        "totalWithSaveFlushMedianMs": 187,
+        "totalWithSaveFlushMaxMs": 229,
+        "commandMedianMs": 126,
+        "commandMaxMs": 153,
+        "eventEchoMedianMs": 0,
+        "eventEchoMaxMs": 0,
+        "saveFlushMedianMs": 60,
+        "saveFlushMaxMs": 77,
+        "firstBroadcastMedianMs": 114,
+        "storageSetCallsMax": 1,
+        "stateSavesMax": 1,
+        "fullStateBroadcastsMax": 0,
+        "sameParentReorderBroadcastsMin": 1,
+        "treeStructureBroadcastsMax": 0,
+        "projectionMaxMs": 0,
+        "treePatchMaxMs": 0,
+        "runtimeGetWindowsCountMax": 0,
+        "runtimeGetWindowsMaxMs": 0,
+        "backgroundStateSaveMaxMs": 77,
+        "runtimeEventMaxMs": 0,
+        "expectedNodeCount": 50001,
+        "badAckCount": 0,
+        "badNodeCount": 0,
+        "badRootShapeCount": 0
+      },
+      "group-live-leaf": {
+        "scenario": "group-live-leaf",
+        "runs": 5,
+        "profileCount": 5,
+        "commandFailureCount": 0,
+        "totalWithSaveFlushMedianMs": 253,
+        "totalWithSaveFlushMaxMs": 265,
+        "commandMedianMs": 167,
+        "commandMaxMs": 181,
+        "eventEchoMedianMs": 0,
+        "eventEchoMaxMs": 0,
+        "saveFlushMedianMs": 84,
+        "saveFlushMaxMs": 88,
+        "firstBroadcastMedianMs": 132,
+        "storageSetCallsMax": 2,
+        "stateSavesMax": 1,
+        "fullStateBroadcastsMax": 0,
+        "sameParentReorderBroadcastsMin": 0,
+        "treeStructureBroadcastsMax": 1,
+        "projectionMaxMs": 0,
+        "treePatchMaxMs": 23,
+        "runtimeGetWindowsCountMax": 0,
+        "runtimeGetWindowsMaxMs": 0,
+        "backgroundStateSaveMaxMs": 88,
+        "runtimeEventMaxMs": 125,
+        "expectedNodeCount": 50002,
+        "badAckCount": 0,
+        "badNodeCount": 0,
+        "badRootShapeCount": 0
+      },
+      "move-top-level-live-leaf": {
+        "scenario": "move-top-level-live-leaf",
+        "runs": 5,
+        "profileCount": 5,
+        "commandFailureCount": 0,
+        "totalWithSaveFlushMedianMs": 249,
+        "totalWithSaveFlushMaxMs": 281,
+        "commandMedianMs": 169,
+        "commandMaxMs": 196,
+        "eventEchoMedianMs": 0,
+        "eventEchoMaxMs": 0,
+        "saveFlushMedianMs": 80,
+        "saveFlushMaxMs": 86,
+        "firstBroadcastMedianMs": 134,
+        "storageSetCallsMax": 2,
+        "stateSavesMax": 1,
+        "fullStateBroadcastsMax": 0,
+        "sameParentReorderBroadcastsMin": 0,
+        "treeStructureBroadcastsMax": 1,
+        "projectionMaxMs": 0,
+        "treePatchMaxMs": 25,
+        "runtimeGetWindowsCountMax": 0,
+        "runtimeGetWindowsMaxMs": 0,
+        "backgroundStateSaveMaxMs": 86,
+        "runtimeEventMaxMs": 125,
+        "expectedNodeCount": 50002,
+        "badAckCount": 0,
+        "badNodeCount": 0,
+        "badRootShapeCount": 0
+      }
+    },
+    "primaryScenario": "group-live-leaf",
+    "primaryMedianMs": 253,
+    "primaryMaxMs": 265,
+    "saveFlushMaxMs": 88,
+    "eventEchoMaxMs": 0,
+    "runtimeGetWindowsCountMax": 0,
+    "runtimeGetWindowsMaxMs": 0,
+    "storageSetCallsMax": 2,
+    "stateSavesMax": 1,
+    "guardFailures": [],
+    "status": "candidate-keep"
+  },
+  "guardFailures": [],
+  "tsvHeader": "timestamp\ttag\tcommit\truns\ttabs\tbaseline_ms\trequired_improvement_ms\ttarget_primary_ms\tprimary_scenario\tprimary_median_ms\tprimary_max_ms\tmove_leaf_median_ms\tgroup_live_leaf_median_ms\tmove_top_level_live_leaf_median_ms\tsave_flush_max_ms\tevent_echo_max_ms\truntime_get_windows_count_max\truntime_get_windows_max_ms\tstatus\tdescription",
+  "tsvRow": "2026-06-04T20:08:26.221Z\t20260604-po-runtime-autoresearch\t6646f62\t5\t50000\t\t\t\tgroup-live-leaf\t253\t265\t187\t253\t249\t88\t0\t0\t0\tcandidate-keep\tbaseline",
+  "resultsPath": "/Users/sark/code/tabs-outliner/autoresearch/background-reconciliation/results.tsv",
+  "exportedProfile": {
+    "exportedAt": "2026-06-02T17:18:42.097Z",
+    "entryCount": 3450,
+    "backgroundStateSave": {
+      "count": 6,
+      "totalMs": 5393,
+      "medianMs": 822,
+      "maxMs": 1260
+    },
+    "refreshFromRuntime": {
+      "count": 13,
+      "totalMs": 5168,
+      "medianMs": 232,
+      "maxMs": 1463
+    },
+    "runtimeGetWindows": {
+      "count": 11,
+      "totalMs": 2549,
+      "medianMs": 171,
+      "maxMs": 573
+    },
+    "runtimeEvents": {
+      "count": 54,
+      "totalMs": 51544,
+      "medianMs": 557.5,
+      "maxMs": 2778
+    },
+    "sidebarTreeStructure": {
+      "count": 120,
+      "totalMs": 4551,
+      "medianMs": 38,
+      "maxMs": 81
+    },
+    "sidebarRender": {
+      "count": 108,
+      "totalMs": 4084,
+      "medianMs": 35.5,
+      "maxMs": 77
+    },
+    "sidebarProjectionBuild": {
+      "count": 108,
+      "totalMs": 1880,
+      "medianMs": 17,
+      "maxMs": 35
+    },
+    "diagnostics": {
+      "count": 133,
+      "totalMs": 12674,
+      "medianMs": 12,
+      "maxMs": 1325
+    },
+    "diagnosticsDefer": {
+      "count": 61,
+      "totalMs": 70651,
+      "medianMs": 1214,
+      "maxMs": 1500
+    },
+    "topTotals": [
+      {
+        "name": "sidebar.diagnostics.defer",
+        "count": 61,
+        "totalMs": 70651,
+        "maxMs": 1500,
+        "avgMs": 1158.2
+      },
+      {
+        "name": "background.event.tabs.onUpdated",
+        "count": 22,
+        "totalMs": 20923,
+        "maxMs": 2578,
+        "avgMs": 951
+      },
+      {
+        "name": "sidebar.diagnostics",
+        "count": 87,
+        "totalMs": 11411,
+        "maxMs": 1325,
+        "avgMs": 131.2
+      },
+      {
+        "name": "sidebar.command",
+        "count": 21,
+        "totalMs": 10856,
+        "maxMs": 2884,
+        "avgMs": 517
+      },
+      {
+        "name": "background.mutation.run",
+        "count": 29,
+        "totalMs": 9957,
+        "maxMs": 2687,
+        "avgMs": 343.3
+      },
+      {
+        "name": "background.runtime.message",
+        "count": 130,
+        "totalMs": 8543,
+        "maxMs": 2687,
+        "avgMs": 65.7
+      },
+      {
+        "name": "background.event.tabs.onDetached",
+        "count": 4,
+        "totalMs": 7414,
+        "maxMs": 2778,
+        "avgMs": 1853.5
+      },
+      {
+        "name": "background.event.tabs.onAttached",
+        "count": 4,
+        "totalMs": 7409,
+        "maxMs": 2776,
+        "avgMs": 1852.3
+      },
+      {
+        "name": "background.event.tabs.onMoved",
+        "count": 16,
+        "totalMs": 7276,
+        "maxMs": 662,
+        "avgMs": 454.8
+      },
+      {
+        "name": "background.event.windows.onFocusChanged",
+        "count": 5,
+        "totalMs": 5836,
+        "maxMs": 2757,
+        "avgMs": 1167.2
+      },
+      {
+        "name": "sidebar.runtime.message",
+        "count": 1572,
+        "totalMs": 5547,
+        "maxMs": 81,
+        "avgMs": 3.5
+      },
+      {
+        "name": "background.state.save",
+        "count": 6,
+        "totalMs": 5393,
+        "maxMs": 1260,
+        "avgMs": 898.8
+      },
+      {
+        "name": "sidebar.patch.treeStructure",
+        "count": 120,
+        "totalMs": 4551,
+        "maxMs": 81,
+        "avgMs": 37.9
+      },
+      {
+        "name": "sidebar.render",
+        "count": 108,
+        "totalMs": 4084,
+        "maxMs": 77,
+        "avgMs": 37.8
+      },
+      {
+        "name": "background.event.tabs.onActivated",
+        "count": 3,
+        "totalMs": 2686,
+        "maxMs": 2676,
+        "avgMs": 895.3
+      }
+    ]
+  },
+  "results": [
+    {
+      "run": 1,
+      "scenario": "move-leaf",
+      "profile": {
+        "scenario": "move-leaf",
+        "tabs": 50000,
+        "initMs": 239,
+        "commandMs": 126,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 126,
+        "saveFlushMs": 62,
+        "totalWithSaveFlushMs": 188,
+        "firstBroadcastMs": 114,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 0,
+        "storageSetCalls": 1,
+        "saveStringifyMs": 3,
+        "stateSaveStringifyMs": 3,
+        "journalStringifyMs": 0,
+        "mbStringified": 2,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 0,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 0,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 1,
+        "treeStructureBroadcasts": 0,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 0,
+        "createWindowMs": 0,
+        "moveCalls": 1,
+        "movedTabCount": 1,
+        "maxMoveBatch": 1,
+        "moveTabsMs": 34,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 0,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 1,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 126,
+            "detail": {
+              "reason": "command",
+              "command": "moveNode",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 126,
+            "detail": {
+              "type": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 62
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 59,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 2,
+              "setKeys": 50,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 0,
+              "orderPageSetKeys": 49,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 48,
+            "detail": {
+              "command": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 3,
+            "detail": {
+              "keys": 51,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 0,
+              "orderPageKeys": 49
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "sameParentReorderUpdated"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 126,
+              "avgMs": 63,
+              "maxMs": 126
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 62,
+              "avgMs": 62,
+              "maxMs": 62
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 59,
+              "avgMs": 59,
+              "maxMs": 59
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 48,
+              "avgMs": 48,
+              "maxMs": 48
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 3,
+              "avgMs": 3,
+              "maxMs": 3
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveNode": {
+              "name": "moveNode",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveNode//high": {
+              "name": "command/moveNode//high",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50001,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 1,
+      "scenario": "group-live-leaf",
+      "profile": {
+        "scenario": "group-live-leaf",
+        "tabs": 50000,
+        "initMs": 226,
+        "commandMs": 167,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 167,
+        "saveFlushMs": 81,
+        "totalWithSaveFlushMs": 248,
+        "firstBroadcastMs": 132,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 23,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 21,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 21,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 1,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 3,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 166,
+            "detail": {
+              "reason": "command",
+              "command": "wrapNodeInGroup",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 166,
+            "detail": {
+              "type": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.event.tabs.onActivated",
+            "durationMs": 110,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 110,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 81
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 76,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 61,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 24,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 166,
+              "avgMs": 166,
+              "maxMs": 166
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 166,
+              "avgMs": 83,
+              "maxMs": 166
+            },
+            "background.event.tabs.onActivated": {
+              "name": "background.event.tabs.onActivated",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 81,
+              "avgMs": 81,
+              "maxMs": 81
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 76,
+              "avgMs": 76,
+              "maxMs": 76
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 61,
+              "avgMs": 61,
+              "maxMs": 61
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 24,
+              "avgMs": 12,
+              "maxMs": 24
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "wrapNodeInGroup": {
+              "name": "wrapNodeInGroup",
+              "count": 1,
+              "totalMs": 166,
+              "avgMs": 166,
+              "maxMs": 166
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/wrapNodeInGroup//high": {
+              "name": "command/wrapNodeInGroup//high",
+              "count": 1,
+              "totalMs": 166,
+              "avgMs": 166,
+              "maxMs": 166
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 1,
+      "scenario": "move-top-level-live-leaf",
+      "profile": {
+        "scenario": "move-top-level-live-leaf",
+        "tabs": 50000,
+        "initMs": 227,
+        "commandMs": 196,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 196,
+        "saveFlushMs": 84,
+        "totalWithSaveFlushMs": 281,
+        "firstBroadcastMs": 160,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 24,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 34,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 34,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 2,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 196,
+            "detail": {
+              "reason": "command",
+              "command": "moveSubtreeToTopLevel",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 196,
+            "detail": {
+              "type": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 125,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 90,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 84
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 80,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 25,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 196,
+              "avgMs": 196,
+              "maxMs": 196
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 196,
+              "avgMs": 98,
+              "maxMs": 196
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 125,
+              "avgMs": 125,
+              "maxMs": 125
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 90,
+              "avgMs": 90,
+              "maxMs": 90
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 84,
+              "avgMs": 84,
+              "maxMs": 84
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 80,
+              "avgMs": 80,
+              "maxMs": 80
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 25,
+              "avgMs": 12,
+              "maxMs": 25
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveSubtreeToTopLevel": {
+              "name": "moveSubtreeToTopLevel",
+              "count": 1,
+              "totalMs": 196,
+              "avgMs": 196,
+              "maxMs": 196
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveSubtreeToTopLevel//high": {
+              "name": "command/moveSubtreeToTopLevel//high",
+              "count": 1,
+              "totalMs": 196,
+              "avgMs": 196,
+              "maxMs": 196
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 2,
+          "missingRootCount": 0,
+          "windowRootCount": 2,
+          "liveWindowRootCount": 2,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            49999,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenario": "move-leaf",
+      "profile": {
+        "scenario": "move-leaf",
+        "tabs": 50000,
+        "initMs": 219,
+        "commandMs": 115,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 115,
+        "saveFlushMs": 60,
+        "totalWithSaveFlushMs": 174,
+        "firstBroadcastMs": 104,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 0,
+        "storageSetCalls": 1,
+        "saveStringifyMs": 2,
+        "stateSaveStringifyMs": 2,
+        "journalStringifyMs": 0,
+        "mbStringified": 2,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 0,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 0,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 1,
+        "treeStructureBroadcasts": 0,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 0,
+        "createWindowMs": 0,
+        "moveCalls": 1,
+        "movedTabCount": 1,
+        "maxMoveBatch": 1,
+        "moveTabsMs": 30,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 0,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 1,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 114,
+            "detail": {
+              "reason": "command",
+              "command": "moveNode",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 114,
+            "detail": {
+              "type": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 60
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 57,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 2,
+              "setKeys": 50,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 0,
+              "orderPageSetKeys": 49,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 43,
+            "detail": {
+              "command": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 2,
+            "detail": {
+              "keys": 51,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 0,
+              "orderPageKeys": 49
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "sameParentReorderUpdated"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 114,
+              "avgMs": 114,
+              "maxMs": 114
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 114,
+              "avgMs": 57,
+              "maxMs": 114
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 60,
+              "avgMs": 60,
+              "maxMs": 60
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 57,
+              "avgMs": 57,
+              "maxMs": 57
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 43,
+              "avgMs": 43,
+              "maxMs": 43
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 2,
+              "avgMs": 2,
+              "maxMs": 2
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveNode": {
+              "name": "moveNode",
+              "count": 1,
+              "totalMs": 114,
+              "avgMs": 114,
+              "maxMs": 114
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveNode//high": {
+              "name": "command/moveNode//high",
+              "count": 1,
+              "totalMs": 114,
+              "avgMs": 114,
+              "maxMs": 114
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50001,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenario": "group-live-leaf",
+      "profile": {
+        "scenario": "group-live-leaf",
+        "tabs": 50000,
+        "initMs": 222,
+        "commandMs": 162,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 162,
+        "saveFlushMs": 80,
+        "totalWithSaveFlushMs": 242,
+        "firstBroadcastMs": 128,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 5,
+        "stateSaveStringifyMs": 5,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 22,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 24,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 23,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 1,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 3,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 161,
+            "detail": {
+              "reason": "command",
+              "command": "wrapNodeInGroup",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 161,
+            "detail": {
+              "type": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.event.tabs.onActivated",
+            "durationMs": 103,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 103,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 80
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 75,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 71,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 24,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 5,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 161,
+              "avgMs": 161,
+              "maxMs": 161
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 161,
+              "avgMs": 81,
+              "maxMs": 161
+            },
+            "background.event.tabs.onActivated": {
+              "name": "background.event.tabs.onActivated",
+              "count": 1,
+              "totalMs": 103,
+              "avgMs": 103,
+              "maxMs": 103
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 103,
+              "avgMs": 103,
+              "maxMs": 103
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 80,
+              "avgMs": 80,
+              "maxMs": 80
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 75,
+              "avgMs": 75,
+              "maxMs": 75
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 71,
+              "avgMs": 71,
+              "maxMs": 71
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 24,
+              "avgMs": 12,
+              "maxMs": 24
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 5,
+              "avgMs": 5,
+              "maxMs": 5
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "wrapNodeInGroup": {
+              "name": "wrapNodeInGroup",
+              "count": 1,
+              "totalMs": 161,
+              "avgMs": 161,
+              "maxMs": 161
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/wrapNodeInGroup//high": {
+              "name": "command/wrapNodeInGroup//high",
+              "count": 1,
+              "totalMs": 161,
+              "avgMs": 161,
+              "maxMs": 161
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 2,
+      "scenario": "move-top-level-live-leaf",
+      "profile": {
+        "scenario": "move-top-level-live-leaf",
+        "tabs": 50000,
+        "initMs": 227,
+        "commandMs": 172,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 173,
+        "saveFlushMs": 86,
+        "totalWithSaveFlushMs": 259,
+        "firstBroadcastMs": 137,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 25,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 23,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 23,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 2,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 172,
+            "detail": {
+              "reason": "command",
+              "command": "moveSubtreeToTopLevel",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 172,
+            "detail": {
+              "type": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 112,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 86
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 82,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 71,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 25,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 172,
+              "avgMs": 172,
+              "maxMs": 172
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 172,
+              "avgMs": 86,
+              "maxMs": 172
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 112,
+              "avgMs": 112,
+              "maxMs": 112
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 86,
+              "avgMs": 86,
+              "maxMs": 86
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 82,
+              "avgMs": 82,
+              "maxMs": 82
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 71,
+              "avgMs": 71,
+              "maxMs": 71
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 25,
+              "avgMs": 13,
+              "maxMs": 25
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveSubtreeToTopLevel": {
+              "name": "moveSubtreeToTopLevel",
+              "count": 1,
+              "totalMs": 172,
+              "avgMs": 172,
+              "maxMs": 172
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveSubtreeToTopLevel//high": {
+              "name": "command/moveSubtreeToTopLevel//high",
+              "count": 1,
+              "totalMs": 172,
+              "avgMs": 172,
+              "maxMs": 172
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 2,
+          "missingRootCount": 0,
+          "windowRootCount": 2,
+          "liveWindowRootCount": 2,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            49999,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenario": "move-leaf",
+      "profile": {
+        "scenario": "move-leaf",
+        "tabs": 50000,
+        "initMs": 220,
+        "commandMs": 127,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 127,
+        "saveFlushMs": 60,
+        "totalWithSaveFlushMs": 187,
+        "firstBroadcastMs": 116,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 0,
+        "storageSetCalls": 1,
+        "saveStringifyMs": 3,
+        "stateSaveStringifyMs": 3,
+        "journalStringifyMs": 0,
+        "mbStringified": 2,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 0,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 0,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 1,
+        "treeStructureBroadcasts": 0,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 0,
+        "createWindowMs": 0,
+        "moveCalls": 1,
+        "movedTabCount": 1,
+        "maxMoveBatch": 1,
+        "moveTabsMs": 43,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 0,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 1,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 126,
+            "detail": {
+              "reason": "command",
+              "command": "moveNode",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 126,
+            "detail": {
+              "type": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 60
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 57,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 2,
+              "setKeys": 50,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 0,
+              "orderPageSetKeys": 49,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 56,
+            "detail": {
+              "command": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 3,
+            "detail": {
+              "keys": 51,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 0,
+              "orderPageKeys": 49
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "sameParentReorderUpdated"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 126,
+              "avgMs": 63,
+              "maxMs": 126
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 60,
+              "avgMs": 60,
+              "maxMs": 60
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 57,
+              "avgMs": 57,
+              "maxMs": 57
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 56,
+              "avgMs": 56,
+              "maxMs": 56
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 3,
+              "avgMs": 3,
+              "maxMs": 3
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveNode": {
+              "name": "moveNode",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveNode//high": {
+              "name": "command/moveNode//high",
+              "count": 1,
+              "totalMs": 126,
+              "avgMs": 126,
+              "maxMs": 126
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50001,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenario": "group-live-leaf",
+      "profile": {
+        "scenario": "group-live-leaf",
+        "tabs": 50000,
+        "initMs": 220,
+        "commandMs": 165,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 165,
+        "saveFlushMs": 88,
+        "totalWithSaveFlushMs": 254,
+        "firstBroadcastMs": 131,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 5,
+        "stateSaveStringifyMs": 5,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 23,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 23,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 22,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 1,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 3,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 165,
+            "detail": {
+              "reason": "command",
+              "command": "wrapNodeInGroup",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 165,
+            "detail": {
+              "type": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.event.tabs.onActivated",
+            "durationMs": 108,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 108,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 88
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 84,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 63,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 23,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 5,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 165,
+              "avgMs": 165,
+              "maxMs": 165
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 165,
+              "avgMs": 83,
+              "maxMs": 165
+            },
+            "background.event.tabs.onActivated": {
+              "name": "background.event.tabs.onActivated",
+              "count": 1,
+              "totalMs": 108,
+              "avgMs": 108,
+              "maxMs": 108
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 108,
+              "avgMs": 108,
+              "maxMs": 108
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 88,
+              "avgMs": 88,
+              "maxMs": 88
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 84,
+              "avgMs": 84,
+              "maxMs": 84
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 63,
+              "avgMs": 63,
+              "maxMs": 63
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 23,
+              "avgMs": 12,
+              "maxMs": 23
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 5,
+              "avgMs": 5,
+              "maxMs": 5
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "wrapNodeInGroup": {
+              "name": "wrapNodeInGroup",
+              "count": 1,
+              "totalMs": 165,
+              "avgMs": 165,
+              "maxMs": 165
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/wrapNodeInGroup//high": {
+              "name": "command/wrapNodeInGroup//high",
+              "count": 1,
+              "totalMs": 165,
+              "avgMs": 165,
+              "maxMs": 165
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 3,
+      "scenario": "move-top-level-live-leaf",
+      "profile": {
+        "scenario": "move-top-level-live-leaf",
+        "tabs": 50000,
+        "initMs": 219,
+        "commandMs": 169,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 169,
+        "saveFlushMs": 80,
+        "totalWithSaveFlushMs": 249,
+        "firstBroadcastMs": 134,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 24,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 23,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 23,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 2,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 169,
+            "detail": {
+              "reason": "command",
+              "command": "moveSubtreeToTopLevel",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 169,
+            "detail": {
+              "type": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 109,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 80
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 75,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 73,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 25,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 169,
+              "avgMs": 85,
+              "maxMs": 169
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 109,
+              "avgMs": 109,
+              "maxMs": 109
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 80,
+              "avgMs": 80,
+              "maxMs": 80
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 75,
+              "avgMs": 75,
+              "maxMs": 75
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 73,
+              "avgMs": 73,
+              "maxMs": 73
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 25,
+              "avgMs": 13,
+              "maxMs": 25
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveSubtreeToTopLevel": {
+              "name": "moveSubtreeToTopLevel",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveSubtreeToTopLevel//high": {
+              "name": "command/moveSubtreeToTopLevel//high",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 2,
+          "missingRootCount": 0,
+          "windowRootCount": 2,
+          "liveWindowRootCount": 2,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            49999,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenario": "move-leaf",
+      "profile": {
+        "scenario": "move-leaf",
+        "tabs": 50000,
+        "initMs": 226,
+        "commandMs": 153,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 153,
+        "saveFlushMs": 77,
+        "totalWithSaveFlushMs": 229,
+        "firstBroadcastMs": 139,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 0,
+        "storageSetCalls": 1,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 2,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 0,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 0,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 1,
+        "treeStructureBroadcasts": 0,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 0,
+        "createWindowMs": 0,
+        "moveCalls": 1,
+        "movedTabCount": 1,
+        "maxMoveBatch": 1,
+        "moveTabsMs": 53,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 0,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 1,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 152,
+            "detail": {
+              "reason": "command",
+              "command": "moveNode",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 152,
+            "detail": {
+              "type": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 77
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 73,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 2,
+              "setKeys": 50,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 0,
+              "orderPageSetKeys": 49,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 68,
+            "detail": {
+              "command": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 51,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 0,
+              "orderPageKeys": 49
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "sameParentReorderUpdated"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 153,
+              "avgMs": 76,
+              "maxMs": 152
+            },
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 152,
+              "avgMs": 152,
+              "maxMs": 152
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 77,
+              "avgMs": 77,
+              "maxMs": 77
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 73,
+              "avgMs": 73,
+              "maxMs": 73
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 68,
+              "avgMs": 68,
+              "maxMs": 68
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveNode": {
+              "name": "moveNode",
+              "count": 1,
+              "totalMs": 152,
+              "avgMs": 152,
+              "maxMs": 152
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveNode//high": {
+              "name": "command/moveNode//high",
+              "count": 1,
+              "totalMs": 152,
+              "avgMs": 152,
+              "maxMs": 152
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50001,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenario": "group-live-leaf",
+      "profile": {
+        "scenario": "group-live-leaf",
+        "tabs": 50000,
+        "initMs": 226,
+        "commandMs": 168,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 168,
+        "saveFlushMs": 86,
+        "totalWithSaveFlushMs": 253,
+        "firstBroadcastMs": 134,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 5,
+        "stateSaveStringifyMs": 5,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 23,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 23,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 23,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 1,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 3,
+        "trace": [
+          {
+            "name": "background.runtime.message",
+            "durationMs": 168,
+            "detail": {
+              "type": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.mutation.run",
+            "durationMs": 167,
+            "detail": {
+              "reason": "command",
+              "command": "wrapNodeInGroup",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.event.tabs.onActivated",
+            "durationMs": 110,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 110,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 85
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 80,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 63,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 23,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 5,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 168,
+              "avgMs": 84,
+              "maxMs": 168
+            },
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 167,
+              "avgMs": 167,
+              "maxMs": 167
+            },
+            "background.event.tabs.onActivated": {
+              "name": "background.event.tabs.onActivated",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 85,
+              "avgMs": 85,
+              "maxMs": 85
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 80,
+              "avgMs": 80,
+              "maxMs": 80
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 63,
+              "avgMs": 63,
+              "maxMs": 63
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 23,
+              "avgMs": 12,
+              "maxMs": 23
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 5,
+              "avgMs": 5,
+              "maxMs": 5
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "wrapNodeInGroup": {
+              "name": "wrapNodeInGroup",
+              "count": 1,
+              "totalMs": 168,
+              "avgMs": 168,
+              "maxMs": 168
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/wrapNodeInGroup//high": {
+              "name": "command/wrapNodeInGroup//high",
+              "count": 1,
+              "totalMs": 167,
+              "avgMs": 167,
+              "maxMs": 167
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 4,
+      "scenario": "move-top-level-live-leaf",
+      "profile": {
+        "scenario": "move-top-level-live-leaf",
+        "tabs": 50000,
+        "initMs": 222,
+        "commandMs": 168,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 168,
+        "saveFlushMs": 79,
+        "totalWithSaveFlushMs": 248,
+        "firstBroadcastMs": 134,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 24,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 22,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 22,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 2,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 168,
+            "detail": {
+              "reason": "command",
+              "command": "moveSubtreeToTopLevel",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 168,
+            "detail": {
+              "type": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 110,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 79
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 75,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 67,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 25,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 168,
+              "avgMs": 168,
+              "maxMs": 168
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 168,
+              "avgMs": 84,
+              "maxMs": 168
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 79,
+              "avgMs": 79,
+              "maxMs": 79
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 75,
+              "avgMs": 75,
+              "maxMs": 75
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 67,
+              "avgMs": 67,
+              "maxMs": 67
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 25,
+              "avgMs": 12,
+              "maxMs": 25
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveSubtreeToTopLevel": {
+              "name": "moveSubtreeToTopLevel",
+              "count": 1,
+              "totalMs": 168,
+              "avgMs": 168,
+              "maxMs": 168
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveSubtreeToTopLevel//high": {
+              "name": "command/moveSubtreeToTopLevel//high",
+              "count": 1,
+              "totalMs": 168,
+              "avgMs": 168,
+              "maxMs": 168
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 2,
+          "missingRootCount": 0,
+          "windowRootCount": 2,
+          "liveWindowRootCount": 2,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            49999,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenario": "move-leaf",
+      "profile": {
+        "scenario": "move-leaf",
+        "tabs": 50000,
+        "initMs": 226,
+        "commandMs": 117,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 117,
+        "saveFlushMs": 60,
+        "totalWithSaveFlushMs": 176,
+        "firstBroadcastMs": 106,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 0,
+        "storageSetCalls": 1,
+        "saveStringifyMs": 3,
+        "stateSaveStringifyMs": 3,
+        "journalStringifyMs": 0,
+        "mbStringified": 2,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 0,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 0,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 1,
+        "treeStructureBroadcasts": 0,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 0,
+        "createWindowMs": 0,
+        "moveCalls": 1,
+        "movedTabCount": 1,
+        "maxMoveBatch": 1,
+        "moveTabsMs": 31,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 0,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 1,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 117,
+            "detail": {
+              "reason": "command",
+              "command": "moveNode",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 117,
+            "detail": {
+              "type": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 60
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 57,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 2,
+              "setKeys": 50,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 0,
+              "orderPageSetKeys": 49,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 44,
+            "detail": {
+              "command": "moveNode"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 3,
+            "detail": {
+              "keys": 51,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 0,
+              "orderPageKeys": 49
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "sameParentReorderUpdated"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 117,
+              "avgMs": 117,
+              "maxMs": 117
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 117,
+              "avgMs": 58,
+              "maxMs": 117
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 60,
+              "avgMs": 60,
+              "maxMs": 60
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 57,
+              "avgMs": 57,
+              "maxMs": 57
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 44,
+              "avgMs": 44,
+              "maxMs": 44
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 3,
+              "avgMs": 3,
+              "maxMs": 3
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveNode": {
+              "name": "moveNode",
+              "count": 1,
+              "totalMs": 117,
+              "avgMs": 117,
+              "maxMs": 117
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveNode//high": {
+              "name": "command/moveNode//high",
+              "count": 1,
+              "totalMs": 117,
+              "avgMs": 117,
+              "maxMs": 117
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50001,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenario": "group-live-leaf",
+      "profile": {
+        "scenario": "group-live-leaf",
+        "tabs": 50000,
+        "initMs": 226,
+        "commandMs": 181,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 181,
+        "saveFlushMs": 84,
+        "totalWithSaveFlushMs": 265,
+        "firstBroadcastMs": 146,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 6,
+        "stateSaveStringifyMs": 6,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 22,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 21,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 20,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 1,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 3,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 181,
+            "detail": {
+              "reason": "command",
+              "command": "wrapNodeInGroup",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 181,
+            "detail": {
+              "type": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.event.tabs.onActivated",
+            "durationMs": 125,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 125,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 83
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 77,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 65,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 23,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 6,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 1
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "wrapNodeInGroup"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 181,
+              "avgMs": 181,
+              "maxMs": 181
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 181,
+              "avgMs": 91,
+              "maxMs": 181
+            },
+            "background.event.tabs.onActivated": {
+              "name": "background.event.tabs.onActivated",
+              "count": 1,
+              "totalMs": 125,
+              "avgMs": 125,
+              "maxMs": 125
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 125,
+              "avgMs": 125,
+              "maxMs": 125
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 83,
+              "avgMs": 83,
+              "maxMs": 83
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 77,
+              "avgMs": 77,
+              "maxMs": 77
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 65,
+              "avgMs": 65,
+              "maxMs": 65
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 23,
+              "avgMs": 12,
+              "maxMs": 23
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 6,
+              "avgMs": 6,
+              "maxMs": 6
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "wrapNodeInGroup": {
+              "name": "wrapNodeInGroup",
+              "count": 1,
+              "totalMs": 181,
+              "avgMs": 181,
+              "maxMs": 181
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/wrapNodeInGroup//high": {
+              "name": "command/wrapNodeInGroup//high",
+              "count": 1,
+              "totalMs": 181,
+              "avgMs": 181,
+              "maxMs": 181
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 1,
+          "missingRootCount": 0,
+          "windowRootCount": 1,
+          "liveWindowRootCount": 1,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            50000
+          ]
+        }
+      }
+    },
+    {
+      "run": 5,
+      "scenario": "move-top-level-live-leaf",
+      "profile": {
+        "scenario": "move-top-level-live-leaf",
+        "tabs": 50000,
+        "initMs": 215,
+        "commandMs": 169,
+        "eventEchoMs": 0,
+        "totalMeasuredMs": 169,
+        "saveFlushMs": 79,
+        "totalWithSaveFlushMs": 249,
+        "firstBroadcastMs": 132,
+        "saves": 1,
+        "stateSaves": 1,
+        "journalWrites": 1,
+        "storageSetCalls": 2,
+        "saveStringifyMs": 4,
+        "stateSaveStringifyMs": 4,
+        "journalStringifyMs": 0,
+        "mbStringified": 3,
+        "stateSaveMbStringified": 2,
+        "journalKbStringified": 0,
+        "broadcastStringifyMs": 1,
+        "projectionMs": 0,
+        "nodePatchMs": 0,
+        "treePatchMs": 25,
+        "broadcasts": 2,
+        "stateBroadcasts": 1,
+        "statusBroadcasts": 1,
+        "fullStateBroadcasts": 0,
+        "sameParentReorderBroadcasts": 0,
+        "treeStructureBroadcasts": 1,
+        "nodeStateBroadcasts": 0,
+        "activeStateBroadcasts": 0,
+        "createdWindows": 1,
+        "createWindowMs": 21,
+        "moveCalls": 0,
+        "movedTabCount": 0,
+        "maxMoveBatch": 0,
+        "moveTabsMs": 21,
+        "eventCounts": {
+          "tabs.onCreated": 0,
+          "tabs.onUpdated": 1,
+          "tabs.onActivated": 0,
+          "tabs.onRemoved": 0,
+          "windows.onFocusChanged": 1,
+          "windows.onRemoved": 0,
+          "sessions.onChanged": 0
+        },
+        "eventCount": 2,
+        "trace": [
+          {
+            "name": "background.mutation.run",
+            "durationMs": 169,
+            "detail": {
+              "reason": "command",
+              "command": "moveSubtreeToTopLevel",
+              "priority": "high"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 169,
+            "detail": {
+              "type": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.event.windows.onFocusChanged",
+            "durationMs": 110,
+            "detail": {
+              "windowId": 11
+            }
+          },
+          {
+            "name": "background.state.save",
+            "durationMs": 79
+          },
+          {
+            "name": "background.state.save.v3.changeBuild",
+            "durationMs": 75,
+            "detail": {
+              "fullSave": false,
+              "candidateNodeCount": 3,
+              "setKeys": 6,
+              "removeKeys": 0,
+              "nodeShardSetKeys": 3,
+              "orderPageSetKeys": 2,
+              "nodeShardRemoveKeys": 0,
+              "orderPageRemoveKeys": 0
+            }
+          },
+          {
+            "name": "background.command.run",
+            "durationMs": 65,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 26,
+            "detail": {
+              "type": "treeStructureUpdated"
+            }
+          },
+          {
+            "name": "background.state.save.storage.set",
+            "durationMs": 4,
+            "detail": {
+              "keys": 7,
+              "hasManifest": true,
+              "hasHistory": true,
+              "nodeShardKeys": 3,
+              "orderPageKeys": 2
+            }
+          },
+          {
+            "name": "background.event.tabs.onUpdated",
+            "durationMs": 0,
+            "detail": {
+              "tabId": 50000
+            }
+          },
+          {
+            "name": "background.runtime.broadcast",
+            "durationMs": 0,
+            "detail": {
+              "type": "historyStatus"
+            }
+          },
+          {
+            "name": "background.patch.build.treeStructure",
+            "durationMs": 0,
+            "detail": {
+              "command": "moveSubtreeToTopLevel"
+            }
+          },
+          {
+            "name": "background.runtime.message",
+            "durationMs": 0,
+            "detail": {
+              "type": "getState"
+            }
+          },
+          {
+            "name": "background.state.save.runtimeLifecycleJournal.clear",
+            "durationMs": 0,
+            "detail": {
+              "entries": 1
+            }
+          }
+        ],
+        "traceSummary": {
+          "byName": {
+            "background.mutation.run": {
+              "name": "background.mutation.run",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            },
+            "background.runtime.message": {
+              "name": "background.runtime.message",
+              "count": 2,
+              "totalMs": 169,
+              "avgMs": 85,
+              "maxMs": 169
+            },
+            "background.event.windows.onFocusChanged": {
+              "name": "background.event.windows.onFocusChanged",
+              "count": 1,
+              "totalMs": 110,
+              "avgMs": 110,
+              "maxMs": 110
+            },
+            "background.state.save": {
+              "name": "background.state.save",
+              "count": 1,
+              "totalMs": 79,
+              "avgMs": 79,
+              "maxMs": 79
+            },
+            "background.state.save.v3.changeBuild": {
+              "name": "background.state.save.v3.changeBuild",
+              "count": 1,
+              "totalMs": 75,
+              "avgMs": 75,
+              "maxMs": 75
+            },
+            "background.command.run": {
+              "name": "background.command.run",
+              "count": 1,
+              "totalMs": 65,
+              "avgMs": 65,
+              "maxMs": 65
+            },
+            "background.runtime.broadcast": {
+              "name": "background.runtime.broadcast",
+              "count": 2,
+              "totalMs": 26,
+              "avgMs": 13,
+              "maxMs": 26
+            },
+            "background.state.save.storage.set": {
+              "name": "background.state.save.storage.set",
+              "count": 1,
+              "totalMs": 4,
+              "avgMs": 4,
+              "maxMs": 4
+            },
+            "background.event.tabs.onUpdated": {
+              "name": "background.event.tabs.onUpdated",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.patch.build.treeStructure": {
+              "name": "background.patch.build.treeStructure",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            },
+            "background.state.save.runtimeLifecycleJournal.clear": {
+              "name": "background.state.save.runtimeLifecycleJournal.clear",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "runtimeMessageTypes": {
+            "moveSubtreeToTopLevel": {
+              "name": "moveSubtreeToTopLevel",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            },
+            "getState": {
+              "name": "getState",
+              "count": 1,
+              "totalMs": 0,
+              "avgMs": 0,
+              "maxMs": 0
+            }
+          },
+          "mutationRuns": {
+            "command/moveSubtreeToTopLevel//high": {
+              "name": "command/moveSubtreeToTopLevel//high",
+              "count": 1,
+              "totalMs": 169,
+              "avgMs": 169,
+              "maxMs": 169
+            }
+          }
+        },
+        "ack": {
+          "type": "commandAck",
+          "stateChanged": true
+        },
+        "nodes": 50002,
+        "rootShape": {
+          "rootCount": 2,
+          "missingRootCount": 0,
+          "windowRootCount": 2,
+          "liveWindowRootCount": 2,
+          "tabRootCount": 0,
+          "groupRootCount": 0,
+          "childCounts": [
+            49999,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

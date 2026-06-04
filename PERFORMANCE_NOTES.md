@@ -102,6 +102,14 @@ Use these as starting targets, not hard promises:
 
 ## Progress Log
 
+### 2026-06-04: PureScript-Scoped Runtime Autoresearch Baseline
+
+- Scoped the run to runtime/background reconciliation covered by the PureScript oracle domain traces. Baseline command: `pnpm profile:background-reconciliation -- --runs 5 --tag 20260604-po-runtime-autoresearch --description baseline --append-results`.
+- Baseline summary: primary scenario `group-live-leaf`, primary median/max `253/265ms`; scenario medians were `move-leaf 187ms`, `group-live-leaf 253ms`, and `move-top-level-live-leaf 249ms`. Guards were clean: no full `stateUpdated`, no `runtime.getWindows`, `eventEchoMaxMs 0`, `storageSetCallsMax 2`, and `stateSavesMax 1`.
+- Discarded runtime-only candidate `scoped-active-subtree`: it tried to limit relocated-subtree active-tab settling to the already-collected subtree. The 5-run comparison reported `discard`: primary median `295ms` versus `253ms` baseline, with save-flush guard increases on `group-live-leaf` and `move-top-level-live-leaf`.
+- Correctness/perf guard check on the reverted branch: focused PureScript trace IDs `po-outliner-relocation`, `po-regroup-tab-stays-inside-command-window-with-live-sibling`, `po-successive-root-grouping-preserves-command-window-order`, `po-created-race-promotes-command-window-when-command-source-was-empty`, `po-created-race-promotes-existing-command-child-when-source-empties`, `po-repeated-created-race-preserves-promoted-root-order`, `po-history-browser-move-before-undo`, `po-history-mixed-scope-browser-drift-before-undo`, and `po-history-journal-browser-drift-tombstone` passed with 0 failures. `RUNTIME_PERF_GUARD_TAGS=relocation,history pnpm perf:runtime-guard` had one timing miss on the first run (`command-group-live-leaf` first broadcast `148ms > 138ms`) and passed on rerun (`134ms`).
+- Decision: no runtime-only perf change kept. The next high-leverage targets are V3 save/startup snapshot rebuilding or compact tree-structure patches; those cross into storage/projection lanes and should not be accepted as PureScript-only runtime work.
+
 ### 2026-06-03: Restore Transient Echo A/B After Data-Loss Fix
 
 - Checked whether `ccf984c` regressed `restore-last-transient-echo` after the RT-247/RT-248 runtime-order correctness fix. The A/B used detached `/private/tmp` worktrees at baseline `7740671` and fix `ccf984c`, 3 warmups per commit, then 15 alternating measured runs per commit.
