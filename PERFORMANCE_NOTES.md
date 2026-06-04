@@ -102,6 +102,15 @@ Use these as starting targets, not hard promises:
 
 ## Progress Log
 
+### 2026-06-04: V3 Structural Save Autoresearch Run
+
+- Started `20260604-v3-structural-save-autoresearch` on `codex/v3-structural-save-autoresearch` from `main` at `6646f62`. Baseline command: `pnpm profile:background-reconciliation -- --runs 5 --tag 20260604-v3-structural-save-autoresearch --description baseline --append-results --no-export-profile`.
+- Baseline summary: primary scenario `move-top-level-live-leaf`, primary median/max `263/349ms`; scenario medians were `move-leaf 189ms`, `group-live-leaf 252ms`, and `move-top-level-live-leaf 263ms`. Guards were clean: no full `stateUpdated`, no `runtime.getWindows`, `eventEchoMaxMs 0`, `storageSetCallsMax 2`, and `stateSavesMax 1`.
+- Discarded `manifest-stats-single-pass`: wrapper result `discard-perf`, correctness skipped. Pre-profile `pnpm run build` and `pnpm test -- src/background/storage-v2.test.ts` passed.
+- Discarded `manifest-default-snapshot-stream`: wrapper result `discard-perf`, correctness skipped. The temporary equality tests comparing the manifest snapshot to `initialTreeSnapshotForState()` passed before profiling, then the candidate was reverted.
+- Discarded `changed-order-pages-direct`: wrapper result `discard-perf`, correctness skipped. Pre-profile `pnpm run build` and `pnpm test -- src/background/storage-v2.test.ts` passed.
+- Stop condition reached with 3 consecutive runtime/storage discards and no final `keep`. Focused PO runtime traces passed: 9 selected trace IDs, 0 failures. `RUNTIME_PERF_GUARD_TAGS=relocation,history pnpm perf:runtime-guard` failed twice on the reverted baseline branch with timing-only `command-group-live-leaf` first-broadcast misses (`166ms` then `151ms`, budget line `> 138ms`).
+
 ### 2026-06-03: Restore Transient Echo A/B After Data-Loss Fix
 
 - Checked whether `ccf984c` regressed `restore-last-transient-echo` after the RT-247/RT-248 runtime-order correctness fix. The A/B used detached `/private/tmp` worktrees at baseline `7740671` and fix `ccf984c`, 3 warmups per commit, then 15 alternating measured runs per commit.
