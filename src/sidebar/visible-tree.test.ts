@@ -16,6 +16,17 @@ import {
 
 const LARGE_NODE_COUNT = 50_000;
 
+function unexpectedRowScan(): never {
+  throw new Error("unexpected projection row scan");
+}
+
+function expectProjectionRowLookup(projection: VisibleTreeProjection): void {
+  expect(projection.rowByNodeId.size).toBe(projection.rows.length);
+  for (const row of projection.rows) {
+    expect(projection.rowByNodeId.get(row.nodeId)).toBe(row);
+  }
+}
+
 describe("visible tree projection", () => {
   it("calculates bounded virtual ranges for a 50k-node tree during jump scrolling", () => {
     const rowCount = LARGE_NODE_COUNT;
@@ -217,6 +228,7 @@ describe("visible tree projection", () => {
     expect(projection.rows).toHaveLength(LARGE_NODE_COUNT);
     expect(projection.visibleNodeIds).toHaveLength(LARGE_NODE_COUNT);
     expect(projection.visibleNodeIdSet.has(deletedNodeId)).toBe(false);
+    expect(projection.rowByNodeId.has(deletedNodeId)).toBe(false);
     expect(projection.rows.at(-1)).toMatchObject({
       nodeId: `tab:${LARGE_NODE_COUNT - 1}`,
       index: LARGE_NODE_COUNT - 1,
@@ -231,6 +243,7 @@ describe("visible tree projection", () => {
     });
     expect(projection.activeTabNodeId).toBe("tab:1");
     expect(projection.activeTabRowIndex).toBe(1);
+    expectProjectionRowLookup(projection);
   });
 
   it("applies same-parent reorder patches without rebuilding projection arrays", () => {
@@ -284,6 +297,8 @@ describe("visible tree projection", () => {
       parentRowIndex: 0,
       subtreeEndIndex: 3
     });
+    expect(projection.rowByNodeId.get(movedNodeId)).toBe(projection.rows[1]);
+    expectProjectionRowLookup(projection);
   });
 
   it("describes same-parent leaf reorder ranges for sidebar DOM reuse", () => {
@@ -327,6 +342,8 @@ describe("visible tree projection", () => {
     const rows = projection.rows;
     const visibleNodeIds = projection.visibleNodeIds;
     const visibleNodeIdSet = projection.visibleNodeIdSet;
+    projection.rows.find = unexpectedRowScan as typeof projection.rows.find;
+    projection.rows.every = unexpectedRowScan as typeof projection.rows.every;
     const next = outlineState([
       windowNode("window:1", ["tab:a"]),
       tabNode("tab:a", "window:1", "A"),
@@ -380,6 +397,8 @@ describe("visible tree projection", () => {
       parentRowIndex: 2,
       subtreeEndIndex: 5
     });
+    expect(projection.rowByNodeId.get("tab:b")).toBe(projection.rows[4]);
+    expectProjectionRowLookup(projection);
     expect(projection.activeTabNodeId).toBe("tab:c");
     expect(projection.activeTabRowIndex).toBe(3);
   });
@@ -540,6 +559,8 @@ describe("visible tree projection", () => {
     expect(projection.activeTabNodeId).toBe("tab:2");
     expect(projection.activeTabRowIndex).toBe(2);
     expect(projection.rows[2]?.insideActiveWindow).toBe(true);
+    expect(projection.rowByNodeId.get("tab:2")).toBe(projection.rows[2]);
+    expectProjectionRowLookup(projection);
   });
 
   it("wraps an existing visible subtree without flattening the previous sibling", () => {

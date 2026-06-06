@@ -23,6 +23,7 @@ export type VisibleTreeProjection = {
   matchingNodeIds: Set<NodeId>;
   visibleNodeIds: NodeId[];
   visibleNodeIdSet: Set<NodeId>;
+  rowByNodeId: Map<NodeId, VisibleTreeRow>;
   activeTabNodeId?: NodeId;
   activeTabRowIndex?: number;
   totalRowCount?: number;
@@ -170,6 +171,7 @@ export function buildVisibleTreeProjection(state: OutlineState, rawQuery: string
     matchingNodeIds,
     visibleNodeIds: rows.map((row) => row.nodeId),
     visibleNodeIdSet: query ? visibleNodeIdSet : new Set(rows.map((row) => row.nodeId)),
+    rowByNodeId: rowByNodeIdForRows(rows),
     ...(activeTabNodeId ? { activeTabNodeId } : {}),
     ...(typeof activeTabRowIndex === "number" ? { activeTabRowIndex } : {}),
     nodeCount: entries.length,
@@ -213,6 +215,10 @@ export function refreshVisibleRowStructure(rows: VisibleTreeRow[]): void {
   }
 }
 
+export function rowByNodeIdForRows(rows: readonly VisibleTreeRow[]): Map<NodeId, VisibleTreeRow> {
+  return new Map(rows.map((row) => [row.nodeId, row]));
+}
+
 export function applyDeleteTreeStructurePatchToProjection(
   state: OutlineState,
   projection: VisibleTreeProjection,
@@ -229,14 +235,13 @@ export function applyDeleteTreeStructurePatchToProjection(
 
   const affectedNodeIds = new Set(patch.updatedNodes.map((node) => node.id));
   const deletedRows: VisibleTreeRow[] = [];
-  const rowsByNodeIdBeforeDelete = new Map(projection.rows.map((row) => [row.nodeId, row]));
-  if (deletePatchRelocatesVisibleRows(projection, patch, rowsByNodeIdBeforeDelete)) {
+  if (deletePatchRelocatesVisibleRows(projection, patch, projection.rowByNodeId)) {
     return false;
   }
 
-  let deletedMatches = 0;
-  for (const row of projection.rows) {
-    if (!deletedNodeIds.has(row.nodeId)) {
+  for (const nodeId of deletedNodeIds) {
+    const row = projection.rowByNodeId.get(nodeId);
+    if (!row) {
       continue;
     }
     deletedRows.push(row);
@@ -248,8 +253,10 @@ export function applyDeleteTreeStructurePatchToProjection(
     }
   }
 
+  let deletedMatches = 0;
   for (const nodeId of deletedNodeIds) {
     projection.visibleNodeIdSet.delete(nodeId);
+    projection.rowByNodeId.delete(nodeId);
     if (projection.matchingNodeIds.delete(nodeId)) {
       deletedMatches += 1;
     }
@@ -265,20 +272,19 @@ export function applyDeleteTreeStructurePatchToProjection(
     return true;
   }
 
-  const rowsByNodeId = new Map(projection.rows.map((row) => [row.nodeId, row]));
   for (const nodeId of affectedNodeIds) {
-    const row = rowsByNodeId.get(nodeId);
+    const row = projection.rowByNodeId.get(nodeId);
     if (row) {
       refreshRowFromState(state, projection, row);
     }
   }
 
-  const prunedRows = pruneEmptySearchPathRows(state, projection, rowsByNodeId, affectedNodeIds);
+  const prunedRows = pruneEmptySearchPathRows(state, projection, projection.rowByNodeId, affectedNodeIds);
 
   refreshVisibleRowStructureAfterDelete(projection.rows, [...deletedRows, ...prunedRows]);
   projection.visibleNodeIds = projection.rows.map((row) => row.nodeId);
   projection.visibleNodeIdSet = new Set(projection.visibleNodeIds);
-  refreshProjectionActiveTabTargetAfterDelete(state, projection, rowsByNodeId);
+  refreshProjectionActiveTabTargetAfterDelete(state, projection, projection.rowByNodeId);
   return true;
 }
 
@@ -315,8 +321,7 @@ export function applyCrossParentLeafMoveTreeStructurePatchToProjection(
     projection.rows.length === 0 ||
     projection.visibleNodeIds.length !== projection.rows.length ||
     !sameNodeIdList(patch.rootIds, state.rootIds) ||
-    (typeof projection.totalRowCount === "number" && projection.totalRowCount !== projection.rows.length) ||
-    !projection.rows.every((row, index) => row.index === index && projection.visibleNodeIds[index] === row.nodeId)
+    (typeof projection.totalRowCount === "number" && projection.totalRowCount !== projection.rows.length)
   ) {
     return false;
   }
@@ -324,7 +329,7 @@ export function applyCrossParentLeafMoveTreeStructurePatchToProjection(
   const updatedNodeIds = new Set(patch.updatedNodes.map((node) => node.id));
   const movedEntries = patch.updatedNodes
     .map((node) => {
-      const row = projection.rows.find((candidate) => candidate.nodeId === node.id);
+      const row = projection.rowByNodeId.get(node.id);
       const previousParentId = row && typeof row.parentRowIndex === "number"
         ? projection.rows[row.parentRowIndex]?.nodeId
         : undefined;
@@ -361,7 +366,7 @@ export function applyCrossParentLeafMoveTreeStructurePatchToProjection(
   }
 
   const sourceParentRow = projection.rows[movedRow.parentRowIndex ?? -1];
-  const destinationParentRow = projection.rows.find((row) => row.nodeId === destinationParentId);
+  const destinationParentRow = projection.rowByNodeId.get(destinationParentId);
   if (
     !sourceParentRow ||
     !destinationParentRow ||
@@ -373,6 +378,9 @@ export function applyCrossParentLeafMoveTreeStructurePatchToProjection(
     !destinationParentRow.expanded ||
     sourceParent.childIds.length !== sourceParentRow.childCount - 1 ||
     destinationParent.childIds.length !== destinationParentRow.childCount + 1 ||
+    !rowMatchesProjectionIndex(projection, movedRow) ||
+    !rowMatchesProjectionIndex(projection, sourceParentRow) ||
+    !rowMatchesProjectionIndex(projection, destinationParentRow) ||
     !projectionHasAllDirectChildren(projection, sourceParentRow, sourceParentRow.childCount) ||
     !projectionHasAllDirectChildren(projection, destinationParentRow, destinationParentRow.childCount)
   ) {
@@ -388,9 +396,13 @@ export function applyCrossParentLeafMoveTreeStructurePatchToProjection(
   if (destinationChildOffset > 0) {
     const previousSiblingId = destinationParent.childIds[destinationChildOffset - 1];
     const previousSiblingRow = previousSiblingId
-      ? projection.rows.find((row) => row.nodeId === previousSiblingId)
+      ? projection.rowByNodeId.get(previousSiblingId)
       : undefined;
-    if (!previousSiblingRow || previousSiblingRow.parentRowIndex !== destinationParentRow.index) {
+    if (
+      !previousSiblingRow ||
+      previousSiblingRow.parentRowIndex !== destinationParentRow.index ||
+      !rowMatchesProjectionIndex(projection, previousSiblingRow)
+    ) {
       return false;
     }
     insertionIndexBeforeRemoval = previousSiblingRow.subtreeEndIndex;
@@ -509,9 +521,16 @@ export function sameParentReorderTreeStructurePatchInfo(
     return undefined;
   }
 
-  const parentRow = projection.rows.find((row) => row.nodeId === parentId);
-  const movedRow = projection.rows.find((row) => row.nodeId === movedNode.id);
-  if (!parentRow || !movedRow || !parentRow.expanded || movedRow.parentRowIndex !== parentRow.index) {
+  const parentRow = projection.rowByNodeId.get(parentId);
+  const movedRow = projection.rowByNodeId.get(movedNode.id);
+  if (
+    !parentRow ||
+    !movedRow ||
+    !parentRow.expanded ||
+    movedRow.parentRowIndex !== parentRow.index ||
+    !rowMatchesProjectionIndex(projection, parentRow) ||
+    !rowMatchesProjectionIndex(projection, movedRow)
+  ) {
     return undefined;
   }
 
@@ -527,9 +546,13 @@ export function sameParentReorderTreeStructurePatchInfo(
   if (targetChildOffset > 0) {
     const previousSiblingId = parentNode.childIds[targetChildOffset - 1];
     const previousSiblingRow = previousSiblingId
-      ? projection.rows.find((row) => row.nodeId === previousSiblingId)
+      ? projection.rowByNodeId.get(previousSiblingId)
       : undefined;
-    if (!previousSiblingRow || previousSiblingRow.parentRowIndex !== parentRow.index) {
+    if (
+      !previousSiblingRow ||
+      previousSiblingRow.parentRowIndex !== parentRow.index ||
+      !rowMatchesProjectionIndex(projection, previousSiblingRow)
+    ) {
       return undefined;
     }
     insertionIndex = previousSiblingRow.subtreeEndIndex;
@@ -625,7 +648,7 @@ function refreshRowsFromUpdatedNodes(
   updatedNodes: readonly OutlineNode[]
 ): void {
   for (const node of updatedNodes) {
-    const row = projection.rows.find((candidate) => candidate.nodeId === node.id);
+    const row = projection.rowByNodeId.get(node.id);
     if (!row) {
       continue;
     }
@@ -743,6 +766,7 @@ function applyTrailingLeafDeletePatchToProjection(
   let deletedMatches = 0;
   for (const nodeId of deletedNodeIds) {
     projection.visibleNodeIdSet.delete(nodeId);
+    projection.rowByNodeId.delete(nodeId);
     if (projection.matchingNodeIds.delete(nodeId)) {
       deletedMatches += 1;
     }
@@ -771,6 +795,12 @@ function applyTrailingLeafDeletePatchToProjection(
 
 function sameNodeIdList(left: readonly NodeId[], right: readonly NodeId[]): boolean {
   return left.length === right.length && left.every((nodeId, index) => nodeId === right[index]);
+}
+
+function rowMatchesProjectionIndex(projection: VisibleTreeProjection, row: VisibleTreeRow): boolean {
+  return projection.rows[row.index] === row &&
+    projection.visibleNodeIds[row.index] === row.nodeId &&
+    projection.rowByNodeId.get(row.nodeId) === row;
 }
 
 function deletePatchRelocatesVisibleRows(
@@ -803,11 +833,10 @@ export function applyInsertTreeStructurePatchToProjection(
     return false;
   }
 
-  const existingVisibleNodeIds = new Set(projection.visibleNodeIds);
   const insertedNodeIds = new Set(
     patch.updatedNodes
       .map((node) => node.id)
-      .filter((nodeId) => !existingVisibleNodeIds.has(nodeId) && Boolean(state.nodes[nodeId]))
+      .filter((nodeId) => !projection.visibleNodeIdSet.has(nodeId) && Boolean(state.nodes[nodeId]))
   );
   if (insertedNodeIds.size === 0) {
     return false;
@@ -892,6 +921,12 @@ export function applyInsertTreeStructurePatchToProjection(
 
   for (let index = removalRanges.length - 1; index >= 0; index -= 1) {
     const range = removalRanges[index]!;
+    for (let rowIndex = range.start; rowIndex < range.end; rowIndex += 1) {
+      const row = projection.rows[rowIndex];
+      if (row) {
+        projection.rowByNodeId.delete(row.nodeId);
+      }
+    }
     projection.rows.splice(range.start, range.end - range.start);
   }
 
@@ -899,6 +934,9 @@ export function applyInsertTreeStructurePatchToProjection(
   for (const insertion of orderedInsertions) {
     const index = insertion.index - removedRowCountBeforeIndex(removalRanges, insertion.index) + insertedBefore;
     projection.rows.splice(index, 0, ...insertion.rows);
+    for (const row of insertion.rows) {
+      projection.rowByNodeId.set(row.nodeId, row);
+    }
     insertedBefore += insertion.rows.length;
   }
 
@@ -920,13 +958,17 @@ function projectionPatchIndexesFitRenderedRows(
   insertions: readonly { index: number }[],
   removalRanges: readonly RowRemovalRange[]
 ): boolean {
-  if (!projection.rows.every((row, index) => row.index === index)) {
-    return false;
-  }
-
   const rowCount = projection.rows.length;
   return insertions.every((insertion) => insertion.index >= 0 && insertion.index <= rowCount) &&
-    removalRanges.every((range) => range.start >= 0 && range.end <= rowCount);
+    removalRanges.every((range) => {
+      if (range.start < 0 || range.end > rowCount) {
+        return false;
+      }
+      const firstRow = projection.rows[range.start];
+      const lastRow = projection.rows[range.end - 1];
+      return (!firstRow || rowMatchesProjectionIndex(projection, firstRow)) &&
+        (!lastRow || rowMatchesProjectionIndex(projection, lastRow));
+    });
 }
 
 function normalizedRemovalRanges(ranges: RowRemovalRange[]): RowRemovalRange[] | undefined {
@@ -987,7 +1029,7 @@ function insertionContextForNode(
         insideActiveWindow: false
       };
     }
-    const previousRootRow = projection.rows.find((row) => row.nodeId === previousRootId);
+    const previousRootRow = projection.rowByNodeId.get(previousRootId);
     return previousRootRow
       ? {
           index: previousRootRow.subtreeEndIndex,
@@ -998,7 +1040,7 @@ function insertionContextForNode(
   }
 
   const parent = state.nodes[node.parentId];
-  const parentRow = projection.rows.find((row) => row.nodeId === node.parentId);
+  const parentRow = projection.rowByNodeId.get(node.parentId);
   if (!parent || !parentRow || !parentRow.expanded) {
     return undefined;
   }
@@ -1017,7 +1059,7 @@ function insertionContextForNode(
     };
   }
 
-  const previousSiblingRow = projection.rows.find((row) => row.nodeId === previousSiblingId);
+  const previousSiblingRow = projection.rowByNodeId.get(previousSiblingId);
   return previousSiblingRow
     ? {
         index: previousSiblingRow.subtreeEndIndex,
@@ -1115,7 +1157,6 @@ function rowsForInsertedExistingSubtreeWrapper(
     return undefined;
   }
 
-  const rowsByNodeId = new Map(projection.rows.map((row) => [row.nodeId, row]));
   const removedRanges: RowRemovalRange[] = [];
   const movedRows: VisibleTreeRow[] = [];
   let previousEndIndex: number | undefined;
@@ -1126,7 +1167,7 @@ function rowsForInsertedExistingSubtreeWrapper(
       return undefined;
     }
 
-    const childRow = rowsByNodeId.get(childId);
+    const childRow = projection.rowByNodeId.get(childId);
     if (!childRow) {
       return undefined;
     }
@@ -1186,9 +1227,9 @@ function refreshRowsFromPatchNodes(
   projection: VisibleTreeProjection,
   updatedNodes: readonly OutlineNode[]
 ): void {
-  const updatedNodeIds = new Set(updatedNodes.map((node) => node.id));
-  for (const row of projection.rows) {
-    if (!updatedNodeIds.has(row.nodeId)) {
+  for (const patchNode of updatedNodes) {
+    const row = projection.rowByNodeId.get(patchNode.id);
+    if (!row) {
       continue;
     }
     const node = state.nodes[row.nodeId];
@@ -1380,6 +1421,7 @@ function pruneEmptySearchPathRows(
     prunedRows.push(row);
     rowsByNodeId.delete(nodeId);
     projection.visibleNodeIdSet.delete(nodeId);
+    projection.rowByNodeId.delete(nodeId);
 
     const parentId = state.nodes[nodeId]?.parentId;
     if (parentId && !queued.has(parentId)) {

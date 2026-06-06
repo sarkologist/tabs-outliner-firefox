@@ -62,6 +62,7 @@ import {
   applySameParentReorderTreeStructurePatchToProjection,
   buildVisibleTreeProjection,
   calculateVirtualRange,
+  rowByNodeIdForRows,
   sameParentReorderTreeStructurePatchInfo,
   type SameParentReorderPatchInfo,
   type VirtualRange,
@@ -2127,13 +2128,15 @@ function updateProjectionChrome(projection: VisibleTreeProjection): void {
 }
 
 function projectionFromInitialTreeSnapshot(snapshot: InitialTreeSnapshot): VisibleTreeProjection {
+  const rows = snapshot.projection.rows.map((row) => ({ ...row }));
   return {
     query: snapshot.projection.query,
     isSearchActive: snapshot.projection.isSearchActive,
-    rows: snapshot.projection.rows.map((row) => ({ ...row })),
+    rows,
     matchingNodeIds: new Set(snapshot.projection.matchingNodeIds),
     visibleNodeIds: [...snapshot.projection.visibleNodeIds],
     visibleNodeIdSet: new Set(snapshot.projection.visibleNodeIds),
+    rowByNodeId: rowByNodeIdForRows(rows),
     ...(snapshot.projection.activeTabNodeId ? { activeTabNodeId: snapshot.projection.activeTabNodeId } : {}),
     ...(typeof snapshot.projection.activeTabRowIndex === "number"
       ? { activeTabRowIndex: snapshot.projection.activeTabRowIndex }
@@ -2222,13 +2225,15 @@ function clearPendingRememberAcceptedRenderedProjection(): void {
 }
 
 function cloneVisibleTreeProjection(projection: VisibleTreeProjection): VisibleTreeProjection {
+  const rows = projection.rows.map((row) => ({ ...row }));
   return {
     query: projection.query,
     isSearchActive: projection.isSearchActive,
-    rows: projection.rows.map((row) => ({ ...row })),
+    rows,
     matchingNodeIds: new Set(projection.matchingNodeIds),
     visibleNodeIds: [...projection.visibleNodeIds],
     visibleNodeIdSet: new Set(projection.visibleNodeIdSet),
+    rowByNodeId: rowByNodeIdForRows(rows),
     ...(projection.activeTabNodeId ? { activeTabNodeId: projection.activeTabNodeId } : {}),
     ...(typeof projection.activeTabRowIndex === "number" ? { activeTabRowIndex: projection.activeTabRowIndex } : {}),
     ...(typeof projection.totalRowCount === "number" ? { totalRowCount: projection.totalRowCount } : {}),
